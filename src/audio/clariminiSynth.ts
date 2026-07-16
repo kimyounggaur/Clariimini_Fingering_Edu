@@ -90,6 +90,22 @@ export class ClariminiSynth {
     }
   }
 
+  async unlock(): Promise<boolean> {
+    if (!this.enabledState || this.disposed) {
+      return false;
+    }
+
+    try {
+      const context = this.getOrCreateContext();
+      if (context.state === "suspended" && typeof context.resume === "function") {
+        await context.resume();
+      }
+      return context.state !== "closed";
+    } catch {
+      return false;
+    }
+  }
+
   async start(note: NoteDefinition, owner: string): Promise<void> {
     if (!this.enabledState || this.disposed || !owner) {
       return;

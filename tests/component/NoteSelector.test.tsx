@@ -64,4 +64,20 @@ describe("NoteSelector", () => {
     expect(props.onSustainEnd).toHaveBeenCalledWith("pointer:17");
     expect(props.onSelect).not.toHaveBeenCalled();
   });
+
+  it("plays a short one-shot for quick pointer taps", () => {
+    const props = renderSelector();
+    const first = screen.getByRole("radio", { name: "1번 도 C3 운지 보기" });
+
+    const pointerDown = new Event("pointerdown", { bubbles: true });
+    Object.defineProperty(pointerDown, "pointerId", { value: 23 });
+    const pointerUp = new Event("pointerup", { bubbles: true });
+    Object.defineProperty(pointerUp, "pointerId", { value: 23 });
+
+    fireEvent(first, pointerDown);
+    fireEvent(first, pointerUp);
+
+    expect(props.onSustainEnd).toHaveBeenCalledWith("pointer:23");
+    expect(props.onOneShot).toHaveBeenCalledWith(NOTES[0], expect.stringMatching(/^tap:C3:/));
+  });
 });

@@ -3,6 +3,14 @@
 import { useRef } from "react";
 import type { NoteDefinition, NoteId } from "@/src/data/fingerings";
 
+const SHORT_TAP_MS = 220;
+
+interface ActivePointer {
+  owner: string;
+  note: NoteDefinition;
+  startedAt: number;
+}
+
 interface NoteSelectorProps {
   notes: readonly NoteDefinition[];
   selectedNoteId: NoteId;
@@ -24,7 +32,7 @@ export function NoteSelector({
   onOneShot,
 }: NoteSelectorProps) {
   const buttonRefs = useRef<Array<HTMLButtonElement | null>>([]);
-  const activePointers = useRef(new Map<number, string>());
+  const activePointers = useRef(new Map<number, ActivePointer>());
 
   const handleArrow = (
     event: React.KeyboardEvent<HTMLButtonElement>,
@@ -80,23 +88,35 @@ export function NoteSelector({
               }}
               onPointerDown={(event) => {
                 const owner = `pointer:${event.pointerId}`;
-                activePointers.current.set(event.pointerId, owner);
+                activePointers.current.set(event.pointerId, {
+                  owner,
+                  note,
+                  startedAt: performance.now(),
+                });
                 event.currentTarget.setPointerCapture?.(event.pointerId);
                 onSustainStart(note, owner);
               }}
               onPointerUp={(event) => {
-                const owner = activePointers.current.get(event.pointerId);
-                if (owner) onSustainEnd(owner);
+                const activePointer = activePointers.current.get(event.pointerId);
+                if (activePointer) {
+                  onSustainEnd(activePointer.owner);
+                  if (performance.now() - activePointer.startedAt <= SHORT_TAP_MS) {
+                    onOneShot(
+                      activePointer.note,
+                      `tap:${activePointer.note.id}:${activePointer.startedAt}`,
+                    );
+                  }
+                }
                 activePointers.current.delete(event.pointerId);
               }}
               onPointerCancel={(event) => {
-                const owner = activePointers.current.get(event.pointerId);
-                if (owner) onSustainEnd(owner);
+                const activePointer = activePointers.current.get(event.pointerId);
+                if (activePointer) onSustainEnd(activePointer.owner);
                 activePointers.current.delete(event.pointerId);
               }}
               onLostPointerCapture={(event) => {
-                const owner = activePointers.current.get(event.pointerId);
-                if (owner) onSustainEnd(owner);
+                const activePointer = activePointers.current.get(event.pointerId);
+                if (activePointer) onSustainEnd(activePointer.owner);
                 activePointers.current.delete(event.pointerId);
               }}
             >

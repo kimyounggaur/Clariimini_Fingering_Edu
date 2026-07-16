@@ -164,4 +164,16 @@ describe("ClariminiSynth input owner", () => {
     expect(context.oscillators[2].stopped).toBe(true);
     expect(context.closed).toBe(true);
   });
+
+  it("사용자 제스처에서 AudioContext를 미리 깨울 수 있다", async () => {
+    const context = new FakeAudioContext();
+    context.state = "suspended";
+    const synth = makeSynth(context);
+
+    expect(await synth.unlock()).toBe(false);
+
+    synth.setEnabled(true);
+    await expect(synth.unlock()).resolves.toBe(true);
+    expect(context.state).toBe("running");
+  });
 });

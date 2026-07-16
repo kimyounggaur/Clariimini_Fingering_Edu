@@ -25,6 +25,13 @@ import {
 } from "@/src/motion/poseCompositor";
 
 const SOUND_PREFERENCE_KEY = "clarimini:sound-enabled:v1";
+const SHORT_KEY_TAP_MS = 180;
+
+interface ActiveKey {
+  owner: string;
+  note: NoteDefinition;
+  startedAt: number;
+}
 
 export function ClariminiApp() {
   const [state, dispatch] = useReducer(appReducer, INITIAL_STATE);
@@ -190,20 +197,33 @@ export function ClariminiApp() {
   }, [selectNote]);
 
   useEffect(() => {
-    const keyOwners = new Map<string, string>();
+    const keyOwners = new Map<string, ActiveKey>();
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.repeat || !/^[1-8]$/.test(event.key)) return;
       const note = NOTES[Number(event.key) - 1];
       const owner = `key:${event.code || event.key}`;
-      keyOwners.set(event.code || event.key, owner);
+      keyOwners.set(event.code || event.key, {
+        owner,
+        note,
+        startedAt: performance.now(),
+      });
       selectNoteRef.current(note);
       void synthRef.current?.start(note, owner);
     };
     const handleKeyUp = (event: KeyboardEvent) => {
       if (!/^[1-8]$/.test(event.key)) return;
       const key = event.code || event.key;
-      const owner = keyOwners.get(key);
-      if (owner) synthRef.current?.stop(owner);
+      const activeKey = keyOwners.get(key);
+      if (activeKey) {
+        synthRef.current?.stop(activeKey.owner);
+        if (performance.now() - activeKey.startedAt <= SHORT_KEY_TAP_MS) {
+          void synthRef.current?.playOneShot(
+            activeKey.note,
+            `key-tap:${key}:${activeKey.startedAt}`,
+            430,
+          );
+        }
+      }
       keyOwners.delete(key);
     };
     const handleVisibility = () => {
@@ -225,8 +245,12 @@ export function ClariminiApp() {
 
   const handleToggleSound = useCallback(() => {
     const enabled = !state.soundEnabled;
+    synthRef.current?.setEnabled(enabled);
     dispatch({ type: "SET_SOUND_ENABLED", enabled });
     window.localStorage.setItem(SOUND_PREFERENCE_KEY, String(enabled));
+    if (enabled) {
+      void synthRef.current?.unlock();
+    }
   }, [state.soundEnabled]);
 
   const handleTransitionEnd = useCallback((noteId: NoteId) => {
