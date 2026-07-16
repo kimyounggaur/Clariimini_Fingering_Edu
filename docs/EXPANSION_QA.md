@@ -72,17 +72,31 @@
 - 고음 화면 variant 수는 `5+5+5+4+1=20`, 반음은 `2+3+3+3+4=15`로 실제 버튼을 순회했다.
 - 일반 브라우저 탭이 Ctrl+숫자를 예약해 페이지로 전달하지 않는 현상은 명세대로 재현됐다. resolver 합성 이벤트 테스트와 low 화면 버튼 8개를 통과했으며, 지원을 과장하지 않는다.
 - 설치형 독립 창 자체는 현재 자동화 환경에서 실행하지 못했지만 manifest, service worker 등록·controller, core/runtime cache 분리, 오프라인 재방문을 확인했다.
-- 로컬 개발 서버를 강제 오프라인으로 전환하면 Vite HMR 클라이언트만 연결 오류를 표시한다. 앱 셸과 C4 화면은 캐시에서 정상 로드됐으며, HMR이 없는 production 오프라인은 배포 후 별도로 확인한다.
+- production에서 네트워크를 강제로 끈 뒤 새로고침해도 앱 제목, C4 현재 카드, 사진·도식 앱 셸이 캐시에서 다시 표시됐고 콘솔 error는 0이었다.
 
-상태: **PASS — production 재확인은 배포 섹션에 기록**
+상태: **PASS**
 
-## GitHub·Vercel 배포 검증 — 대기
+## GitHub·Vercel 배포 검증 — 통과
 
-- [ ] 의도한 확장 파일만 커밋
-- [ ] GitHub `main` push
-- [ ] 연결된 Vercel 자동 배포 완료
-- [ ] Production HTTP 200
-- [ ] Production에서 세 분류와 대표 키보드·터치 흐름 확인
-- [ ] 배포 커밋 SHA와 Production URL 기록
+- [x] 의도한 확장 파일만 커밋
+- [x] GitHub `main` push
+- [x] 연결된 Vercel 자동 배포 완료
+- [x] Production HTTP 200
+- [x] Production에서 세 분류와 대표 키보드·터치 흐름 확인
+- [x] 배포 커밋 SHA와 Production URL 기록
 
-상태: **PENDING — 모든 구현 및 품질 게이트 통과 후 수행**
+| 항목 | 결과 |
+|---|---|
+| 구현 커밋 | `ca1eda020de5171f73423bd97b68922b49faf3f5` |
+| GitHub | `kimyounggaur/Clariimini_Fingering_Edu`의 `main`에 push |
+| Vercel deployment | `dpl_HBXcCQWPsJhrqZmV8hk8g9xpWLyV` |
+| Git 연동 대조 | source `github`, ref `main`, SHA가 구현 커밋과 정확히 일치 |
+| 상태 | `READY`, `PROMOTED`, production |
+| 고유 URL | `https://clarimini-fingering-1724tv96u-kimyounggaurs-projects.vercel.app` |
+| Production URL | `https://clarimini-fingering-edu.vercel.app` |
+| HTTP | `200` |
+| Production 브라우저 | 390×844, 낮은 사진·높은 도식·반음 도식, Shift/Alt/plain 및 터치 전환 통과 |
+| 오류·자산 | console error 0, 로드 resource 18개 중 HTTP 4xx/5xx 0 |
+| PWA offline | controller 활성, core/runtime 두 cache 확인, 강제 offline 새로고침 통과 |
+
+상태: **PASS**
