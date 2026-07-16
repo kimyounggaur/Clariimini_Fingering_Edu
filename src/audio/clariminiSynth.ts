@@ -1,4 +1,6 @@
-import type { NoteDefinition } from "../data/fingerings";
+export interface PlayablePitch {
+  readonly frequencyHz: number;
+}
 
 export type AudioContextFactory = () => AudioContext;
 
@@ -106,7 +108,7 @@ export class ClariminiSynth {
     }
   }
 
-  async start(note: NoteDefinition, owner: string): Promise<void> {
+  async start(note: PlayablePitch, owner: string): Promise<void> {
     if (!this.enabledState || this.disposed || !owner) {
       return;
     }
@@ -152,12 +154,15 @@ export class ClariminiSynth {
     }
   }
 
-  stop(owner?: string): void {
+  stop(owner?: string): boolean {
     const ownsPendingRequest = owner === undefined || this.desiredOwner === owner;
     const ownsVoice = owner === undefined || this.voice?.owner === owner;
+    const releasedCurrentOwner =
+      (this.desiredOwner !== undefined && ownsPendingRequest) ||
+      (this.voice !== undefined && ownsVoice);
 
     if (!ownsPendingRequest && !ownsVoice) {
-      return;
+      return false;
     }
 
     this.requestGeneration += 1;
@@ -170,10 +175,12 @@ export class ClariminiSynth {
       this.voice = undefined;
       this.releaseVoice(voice);
     }
+
+    return releasedCurrentOwner;
   }
 
   async playOneShot(
-    note: NoteDefinition,
+    note: PlayablePitch,
     owner: string,
     durationMs = 420,
   ): Promise<void> {

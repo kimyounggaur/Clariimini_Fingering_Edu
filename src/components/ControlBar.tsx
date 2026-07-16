@@ -3,6 +3,7 @@ import type { PoseViewMode } from "@/src/motion/poseCompositor";
 interface ControlBarProps {
   slowMode: boolean;
   viewMode: PoseViewMode;
+  viewAvailable?: boolean;
   onReplay(): void;
   onToggleSlow(): void;
   onToggleView(): void;
@@ -10,6 +11,7 @@ interface ControlBarProps {
 export function ControlBar({
   slowMode,
   viewMode,
+  viewAvailable = true,
   onReplay,
   onToggleSlow,
   onToggleView,
@@ -27,10 +29,11 @@ export function ControlBar({
       <button
         type="button"
         aria-pressed={viewMode === "full"}
+        disabled={!viewAvailable}
         onClick={onToggleView}
       >
-        <span aria-hidden="true">{viewMode === "focus" ? "□" : "⊕"}</span>
-        {viewMode === "focus" ? "전체 보기" : "확대 보기"}
+        <span aria-hidden="true">{viewAvailable ? (viewMode === "focus" ? "□" : "⊕") : "◇"}</span>
+        {viewAvailable ? (viewMode === "focus" ? "전체 보기" : "확대 보기") : "도식 확대"}
       </button>
     </div>
   );

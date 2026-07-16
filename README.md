@@ -1,69 +1,73 @@
 # 클라리미니 운지 배우기
 
-숫자 1–8을 누르면 C3부터 C4까지의 정확한 클라리미니 운지 자세가 바뀌고, 달라진 손가락을 SVG 운지 도식과 한국어 문장으로 함께 설명하는 모바일 우선 학습 앱입니다.
+가온 도 C4부터 높은 솔 G5까지의 자연음과 반음을 사진 포즈 또는 공식 운지표 기반 벡터 도식으로 익히는 모바일 우선 학습 앱입니다. 화면 표기는 교육용 C4 기준으로 한 옥타브 올렸지만, 원본 차트의 음명과 자산 근거는 별도로 보존합니다.
 
-## 준비
+## 실행과 검증
 
 - Node.js 22.13 이상
-- 앱 폴더의 상위 경로에 원본 `01 Source/` 폴더가 있어야 자산을 재생성할 수 있습니다.
+- 자산을 다시 감사하거나 생성하려면 앱 상위 경로에 원본 `01 Source/`가 있어야 합니다.
 
 ```bash
 npm install
-npm run assets:audit
-npm run assets:prepare
 npm run dev
+npm run verify
 ```
 
-자산 스크립트는 `01 Source`를 읽기만 하며 이름 변경, 이동, 덮어쓰기, 리사이즈를 하지 않습니다. 모든 파생 파일은 `public/generated/` 아래에 생성됩니다.
-
-## 주요 명령
+주요 명령:
 
 ```bash
-npm run dev          # 개발 화면
-npm run build        # 프로덕션 빌드
-npm run typecheck    # TypeScript 검사
-npm run lint         # 코드 품질 검사
-npm run test:unit    # 단위·컴포넌트 테스트
-npm test             # 테스트 + 빌드 + 서버 렌더 검사
-npm run verify       # 자산 audit를 포함한 전체 검증
+npm run assets:audit  # 원본 35개 포즈와 SHA-256 확인
+npm run typecheck     # TypeScript 검사
+npm run lint          # 코드 품질 검사
+npm run test:unit     # 단위·컴포넌트 테스트
+npm run build         # Vinext 프로덕션 빌드
+npx next build        # Vercel과 같은 Next.js 빌드
+npm run verify        # 자산·타입·린트·테스트·빌드 전체 검증
 ```
 
-## 기본 8음
+원본 파일은 읽기만 하며 이동, 이름 변경, 덮어쓰기, 삭제하지 않습니다. 파생 자산은 `public/generated/`에만 둡니다.
 
-| 숫자 | 음 | canonical 원본 |
-|---:|---|---|
-| 1 | 도 C3 | `디테일01-20도.png` |
-| 2 | 레 D3 | `디테일01-19레.png` |
-| 3 | 미 E3 | `디테일01-17미.png` |
-| 4 | 파 F3 | `디테일01-16파.png` |
-| 5 | 솔 G3 | `디테일01-11솔.png` |
-| 6 | 라 A3 | `디테일01-6라.png` |
-| 7 | 시 B3 | `디테일01-24시.png` |
-| 8 | 높은 도 C4 | `디테일01-25높은도.png` |
+## 분류와 단축키
 
-## 입력과 보기
+| 분류 | 단축키 | 화면 음역 |
+|---|---|---|
+| 낮은 계이름 | `Ctrl+1`~`Ctrl+8` | C4, D4, E4, F4, G4, A4, B4, C5 |
+| 높은 계이름 | `Shift+1`~`Shift+5` | C5, D5, E5, F5, G5 |
+| 반음 | `Alt+1`~`Alt+5` | C♯4/D♭4, D♯4/E♭4, F♯4/G♭4, G♯4/A♭4, A♯4/B♭4 |
 
-- 터치·마우스·스크린리더의 의미 선택은 native `click` 한 경로로 처리합니다.
-- 숫자 키 1–8로 선택하고, 화살표/Home/End로 라디오 버튼 사이를 이동할 수 있습니다.
-- 포인터·키 입력의 소리는 마지막 입력이 소유하는 단선율입니다. 기본은 무음이며 사용자의 설정만 기기에 기억합니다.
-- 전체 포즈는 240ms crossfade, 느리게는 720ms입니다. 감소된 모션 환경에서는 즉시 교체합니다.
-- `전체 보기`는 정렬된 1625×3106 전체 프레임, 기본 `양손 확대`는 공통 `focusRect`를 사용합니다.
+기존 숫자 `1`~`8`은 낮은 계이름의 호환 별칭입니다. Shift/Alt 조합은 `event.key`가 아니라 물리 키 위치인 `event.code`로 해석합니다. 복합 modifier, Meta, AltGraph, IME 조합, 자동 반복, 입력란 내부 단축키는 무시합니다.
 
-## 자산과 QA
+Chrome·Edge 일반 탭에서는 `Ctrl+1`~`Ctrl+8`이 브라우저 탭 전환에 예약되어 앱까지 전달되지 않을 수 있습니다. 세 분류 탭과 모든 음·대체 운지에 화면 버튼을 제공하므로 터치나 클릭만으로 전체 기능을 사용할 수 있습니다.
 
-- [원본 자산 audit](docs/SOURCE_ASSET_AUDIT.md)
-- [공식 표 교차검증](docs/CROSSCHECK_NOTES.md)
+## 음높이와 운지 모델
+
+- 17개 `PitchId`와 43개 `FingeringId`를 분리합니다.
+- 낮은 자연음 8개, Express High 자유 운지 20개, 반음 대체 운지 15개를 보존합니다.
+- `Ctrl+8`과 `Shift+1`은 둘 다 C5·523.25Hz지만 서로 다른 운지입니다.
+- 같은 음높이의 variant를 바꿀 때 MIDI·주파수는 유지됩니다.
+- 원본 `sourcePitch`와 화면 `displayPitch`를 분리하고, MIDI와 합성 주파수는 화면 표기를 따릅니다.
+
+## 사진과 벡터 도식
+
+- 낮은 C4–C5 자연음은 검증된 기존 canonical 사진 8장을 사용합니다.
+- 높은 C5–G5에는 검증된 정면 사진이 없어 공식 Express High 비트를 확대 벡터 무대로 표시합니다.
+- 반음 후보 사진 15장은 실기 검증 기록이 없어 모두 `provisional`입니다. 사진명만으로 variant를 확정하지 않으며 현재 UI는 정확한 9접점 벡터 도식을 사용합니다.
+- 반음의 `SHARP`와 `FLAT`은 중앙 양방향 rocker의 두 논리 상태이며 동시에 눌리지 않습니다.
+
+소리는 기본 무음입니다. 사용자가 소리를 켠 뒤 포인터나 키보드를 누를 때만 Web Audio가 시작됩니다. 창 blur, 탭 숨김, 입력 취소, 컴포넌트 해제 시 지속음을 정리합니다.
+
+## PWA와 성능
+
+첫 화면은 low C4 사진만 우선 로드하고, 인접 자연음은 idle 시 준비합니다. 고음·반음 도식은 별도 bitmap decode가 필요 없습니다. 서비스 워커는 새 버전의 HTML과 핵심 C4 사진만 선캐시하고, 이후 본 포즈는 제한된 runtime cache에 저장합니다.
+
+## 근거와 QA 문서
+
+- [원본 자산 감사](docs/SOURCE_ASSET_AUDIT.md)
+- [C4–C5 표기 이관](docs/PITCH_MIGRATION_C4_C5.md)
+- [반음 사진 후보 감사](docs/CHROMATIC_POSE_AUDIT.md)
+- [Express High 20개 운지 근거](docs/EXPRESS_HIGH_EVIDENCE.md)
+- [확장 구현 QA](docs/EXPANSION_QA.md)
 - [모션 명세](docs/MOTION_SPEC.md)
 - [시각 QA](docs/VISUAL_QA.md)
-- [앱 브라우저·접근성·오프라인 QA](docs/APP_QA.md)
-- [보류 범위와 로드맵](docs/ROADMAP.md)
 
-Hero는 불투명 평면 PNG의 한계를 숨기지 않고 정렬된 전체 포즈를 중단 가능한 canvas crossfade로 합성합니다. 손가락별 국소 mask는 아직 검증된 pair가 없으므로 비활성화했으며, 정확한 누름/뗌 방향은 동일 운지 데이터로 렌더링한 SVG 도식이 보완합니다.
-
-## PWA
-
-manifest와 service worker를 포함합니다. 첫 설치 뒤 앱 셸과 8음의 640/960/1280 파생 포즈를 캐시해 오프라인 재방문에서도 기본 운지 학습이 동작합니다. 새 service worker는 사용 중인 화면을 강제로 새로고침하지 않습니다.
-
-## 범위
-
-반음, 대체 솔, 사선 포즈, Express/PRO, 퀴즈, 멜로디, 녹음, MIDI, 계정과 서버 저장은 v1 사용자 화면에 포함하지 않습니다. 검증되지 않은 자료는 manifest에 `provisional` 또는 `unmapped-view`로 보존합니다.
+반음 사진의 제작자·연주자 확인 전에는 `verified-photo`로 승격하지 않습니다. 이 제한은 기능 누락이 아니라 근거를 정직하게 보존하기 위한 정상 렌더링 정책입니다.

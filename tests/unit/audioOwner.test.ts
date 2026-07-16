@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { ClariminiSynth } from "../../src/audio/clariminiSynth";
-import { getNoteById } from "../../src/data/fingerings";
+import { getPitchById } from "../../src/data/noteCatalog";
 
 class FakeAudioParam {
   value = 0;
@@ -109,7 +109,7 @@ describe("ClariminiSynth input owner", () => {
     const factory = vi.fn(() => new FakeAudioContext() as unknown as AudioContext);
     const synth = new ClariminiSynth(factory);
 
-    await synth.start(getNoteById("C3"), "pointer:1");
+    await synth.start(getPitchById("C4"), "pointer:1");
 
     expect(factory).not.toHaveBeenCalled();
     expect(synth.owner).toBeUndefined();
@@ -120,24 +120,45 @@ describe("ClariminiSynth input owner", () => {
     const synth = makeSynth(context);
     synth.setEnabled(true);
 
-    await synth.start(getNoteById("C3"), "pointer:1");
+    await synth.start(getPitchById("C4"), "pointer:1");
     const first = context.oscillators[0];
-    expect(first.frequency.value).toBe(130.81);
+    expect(first.frequency.value).toBe(261.63);
     expect(synth.owner).toBe("pointer:1");
 
-    await synth.start(getNoteById("D3"), "pointer:2");
+    await synth.start(getPitchById("D4"), "pointer:2");
     const second = context.oscillators[1];
     expect(first.stopped).toBe(true);
-    expect(second.frequency.value).toBe(146.83);
+    expect(second.frequency.value).toBe(293.66);
     expect(synth.owner).toBe("pointer:2");
 
-    synth.stop("pointer:1");
+    expect(synth.stop("pointer:1")).toBe(false);
     expect(second.stopped).toBe(false);
     expect(synth.owner).toBe("pointer:2");
 
-    synth.stop("pointer:2");
+    expect(synth.stop("pointer:2")).toBe(true);
     expect(second.stopped).toBe(true);
     expect(synth.owner).toBeUndefined();
+  });
+
+  it("오래된 keyup은 one-shot guard를 통과하지 않아 최신 key voice를 바꾸지 않는다", async () => {
+    const context = new FakeAudioContext();
+    const synth = makeSynth(context);
+    synth.setEnabled(true);
+
+    const firstOwner = "key:low:Digit1:low-c4";
+    const latestOwner = "key:low:Digit2:low-d4";
+    await synth.start(getPitchById("C4"), firstOwner);
+    await synth.start(getPitchById("D4"), latestOwner);
+
+    const releasedCurrentOwner = synth.stop(firstOwner);
+    if (releasedCurrentOwner) {
+      await synth.playOneShot(getPitchById("C4"), "key-tap:Digit1:0", 430);
+    }
+
+    expect(releasedCurrentOwner).toBe(false);
+    expect(context.oscillators).toHaveLength(2);
+    expect(context.oscillators[1].stopped).toBe(false);
+    expect(synth.owner).toBe(latestOwner);
   });
 
   it("one-shot 종료, sound off와 dispose에서 모든 voice를 정리한다", async () => {
@@ -146,7 +167,7 @@ describe("ClariminiSynth input owner", () => {
     const synth = makeSynth(context);
     synth.setEnabled(true);
 
-    const oneShot = synth.playOneShot(getNoteById("E3"), "click:3", 400);
+    const oneShot = synth.playOneShot(getPitchById("E4"), "click:3", 400);
     await oneShot;
     expect(synth.owner).toBe("click:3");
 
@@ -154,12 +175,12 @@ describe("ClariminiSynth input owner", () => {
     expect(context.oscillators[0].stopped).toBe(true);
     expect(synth.owner).toBeUndefined();
 
-    await synth.start(getNoteById("F3"), "key:4");
+    await synth.start(getPitchById("F4"), "key:4");
     synth.setEnabled(false);
     expect(context.oscillators[1].stopped).toBe(true);
 
     synth.setEnabled(true);
-    await synth.start(getNoteById("G3"), "key:5");
+    await synth.start(getPitchById("G4"), "key:5");
     synth.dispose();
     expect(context.oscillators[2].stopped).toBe(true);
     expect(context.closed).toBe(true);

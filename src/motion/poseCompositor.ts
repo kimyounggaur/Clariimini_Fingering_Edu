@@ -1,5 +1,4 @@
-import type { NoteId } from "@/src/data/fingerings";
-import { getCanonicalPose } from "@/src/data/poseManifest";
+import { getCanonicalPose, type CanonicalPoseId } from "@/src/data/poseManifest";
 
 export type PoseAssetWidth = 640 | 960 | 1280;
 export type PoseViewMode = "focus" | "full";
@@ -13,7 +12,7 @@ export interface FocusRect {
 
 export interface PoseBitmap {
   readonly key: string;
-  readonly noteId: NoteId;
+  readonly poseId: CanonicalPoseId;
   readonly width: PoseAssetWidth;
   readonly source: CanvasImageSource;
   readonly naturalWidth: number;
@@ -41,8 +40,8 @@ export function choosePoseWidth(
   return 1280;
 }
 
-export function poseUrlFor(noteId: NoteId, width: PoseAssetWidth): string {
-  const pose = getCanonicalPose(noteId);
+export function poseUrlFor(poseId: CanonicalPoseId, width: PoseAssetWidth): string {
+  const pose = getCanonicalPose(poseId);
   return pose.derivatives[width];
 }
 
@@ -110,8 +109,8 @@ export class PoseBitmapCache {
 
   constructor(private readonly maxEntries = 3) {}
 
-  async load(noteId: NoteId, width: PoseAssetWidth): Promise<PoseBitmap> {
-    const key = `${noteId}:${width}`;
+  async load(poseId: CanonicalPoseId, width: PoseAssetWidth): Promise<PoseBitmap> {
+    const key = `${poseId}:${width}`;
     const cached = this.entries.get(key);
     if (cached) {
       this.touch(key, cached);
@@ -121,10 +120,10 @@ export class PoseBitmapCache {
     const inFlight = this.pending.get(key);
     if (inFlight) return inFlight;
 
-    const task = decodePose(poseUrlFor(noteId, width)).then((decoded) => {
+    const task = decodePose(poseUrlFor(poseId, width)).then((decoded) => {
       const bitmap: PoseBitmap = Object.freeze({
         key,
-        noteId,
+        poseId,
         width,
         source: decoded.source,
         naturalWidth: decoded.naturalWidth,
@@ -146,8 +145,8 @@ export class PoseBitmapCache {
     }
   }
 
-  peek(noteId: NoteId, width: PoseAssetWidth): PoseBitmap | undefined {
-    const key = `${noteId}:${width}`;
+  peek(poseId: CanonicalPoseId, width: PoseAssetWidth): PoseBitmap | undefined {
+    const key = `${poseId}:${width}`;
     const value = this.entries.get(key);
     if (value) this.touch(key, value);
     return value;

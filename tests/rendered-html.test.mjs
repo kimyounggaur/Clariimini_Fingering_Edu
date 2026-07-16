@@ -21,7 +21,7 @@ async function render() {
   );
 }
 
-test("server-renders the complete Korean C3 learning screen", async () => {
+test("server-renders the complete Korean C4 expansion screen", async () => {
   const response = await render();
   assert.equal(response.status, 200);
   assert.match(response.headers.get("content-type") ?? "", /^text\/html\b/i);
@@ -32,10 +32,14 @@ test("server-renders the complete Korean C3 learning screen", async () => {
   assert.match(html, /클라리미니 운지 배우기/);
   assert.match(html, /현재 운지/);
   assert.match(html, />도</);
-  assert.match(html, />C3</);
-  assert.match(html, /1번 도 C3 운지 보기/);
-  assert.match(html, /8번 높은 도 C4 운지 보기/);
+  assert.match(html, />C4</);
+  assert.match(html, /Ctrl\+1, 도 C4, 낮은 계이름 운지 보기/);
+  assert.match(html, /Ctrl\+8, 높은 도 C5, 낮은 계이름 운지 보기/);
   assert.equal((html.match(/role="radio"/g) ?? []).length, 8);
+  assert.equal((html.match(/role="tab"/g) ?? []).length, 3);
+  assert.match(html, /낮은 계이름/);
+  assert.match(html, /높은 계이름/);
+  assert.match(html, /반음/);
   assert.match(html, /aria-checked="true"/);
   assert.match(html, /generated\/poses\/c3-960\.webp/);
   assert.match(html, /fetchPriority="high"|fetchpriority="high"/);

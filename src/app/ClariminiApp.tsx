@@ -5,32 +5,43 @@ import { AppHeader } from "@/src/components/AppHeader";
 import { ControlBar } from "@/src/components/ControlBar";
 import { CurrentNoteCard } from "@/src/components/CurrentNoteCard";
 import { FingeringDiagram } from "@/src/components/FingeringDiagram";
+import { FingeringVariantSelector } from "@/src/components/FingeringVariantSelector";
 import { NoteSelector } from "@/src/components/NoteSelector";
 import { PoseStage } from "@/src/components/PoseStage";
+import { RegisterTabs } from "@/src/components/RegisterTabs";
 import {
-  NOTES,
+  LOW_FINGERINGS,
+  getDefaultFingerings,
+  getFingeringById,
+  getPitchForFingering,
+  getVariants,
+} from "@/src/data/noteCatalog";
+import {
   describeFingerChanges,
   describeFingering,
   getFingerChanges,
-  getNoteById,
-  type NoteDefinition,
-  type NoteId,
+  type FingeringId,
+  type FingeringVariant,
+  type PitchDefinition,
+  type RegisterId,
 } from "@/src/data/fingerings";
+import type { CanonicalPoseId } from "@/src/data/poseManifest";
 import { INITIAL_STATE, appReducer } from "@/src/app/appReducer";
 import { ClariminiSynth } from "@/src/audio/clariminiSynth";
-import {
-  choosePoseWidth,
-  poseBitmapCache,
-  poseUrlFor,
-} from "@/src/motion/poseCompositor";
+import { resolveShortcut } from "@/src/input/shortcutMap";
+import { choosePoseWidth, poseBitmapCache, poseUrlFor } from "@/src/motion/poseCompositor";
 
 const SOUND_PREFERENCE_KEY = "clarimini:sound-enabled:v1";
 const SHORT_KEY_TAP_MS = 180;
 
 interface ActiveKey {
   owner: string;
-  note: NoteDefinition;
+  pitch: PitchDefinition;
   startedAt: number;
+}
+
+function renderPoseId(fingering: FingeringVariant): string {
+  return fingering.poseId ?? `vector:${fingering.id}`;
 }
 
 export function ClariminiApp() {
@@ -42,36 +53,41 @@ export function ClariminiApp() {
   const [liveText, setLiveText] = useState("");
   const synthRef = useRef<ClariminiSynth | null>(null);
   const generationRef = useRef(state.transitionGeneration);
-  const displayedRef = useRef<NoteId>(state.displayedNoteId);
-  const selectNoteRef = useRef<(note: NoteDefinition) => void>(() => undefined);
+  const displayedRef = useRef<FingeringId>(state.displayedFingeringId);
+  const selectFingeringRef = useRef<(fingering: FingeringVariant) => void>(() => undefined);
 
-  const displayedNote = getNoteById(state.displayedNoteId);
-  const selectedNote = getNoteById(state.selectedNoteId);
-  const previousNote = state.previousNoteId ? getNoteById(state.previousNoteId) : null;
+  const displayedFingering = getFingeringById(state.displayedFingeringId);
+  const selectedFingering = getFingeringById(state.selectedFingeringId);
+  const previousFingering = state.previousFingeringId
+    ? getFingeringById(state.previousFingeringId)
+    : null;
+  const displayedPitch = getPitchForFingering(displayedFingering);
+  const selectedPitch = getPitchForFingering(selectedFingering);
+  const previousPitch = previousFingering ? getPitchForFingering(previousFingering) : null;
 
   const fingerChanges = useMemo(
-    () => (previousNote ? getFingerChanges(previousNote, displayedNote) : []),
-    [displayedNote, previousNote],
+    () => previousFingering ? getFingerChanges(previousFingering, displayedFingering) : [],
+    [displayedFingering, previousFingering],
   );
 
   const movementText = useMemo(() => {
-    if (!previousNote) {
-      return "도 C3의 기본 자세예요. 왼손 세 손가락과 오른손 네 손가락을 막습니다.";
+    if (!previousFingering) {
+      return "도 C4의 기본 자세예요. 왼손 세 손가락과 오른손 네 손가락을 막습니다.";
     }
-    if (fingerChanges.length === 0) {
-      return "같은 운지를 유지합니다. 막은 구멍의 위치를 다시 살펴보세요.";
+    const changeDescription = describeFingerChanges(fingerChanges);
+    if (previousPitch?.id === displayedPitch.id && previousFingering.id !== displayedFingering.id) {
+      return `음높이는 같고 다른 운지로 바꿉니다. ${changeDescription}`;
     }
-    return describeFingerChanges(fingerChanges);
-  }, [fingerChanges, previousNote]);
+    if (fingerChanges.length === 0) return "같은 운지를 유지합니다. 접점 위치를 다시 살펴보세요.";
+    return changeDescription;
+  }, [displayedFingering.id, displayedPitch.id, fingerChanges, previousFingering, previousPitch?.id]);
 
   const accessibleFingering = useMemo(
-    () => `${displayedNote.solfege} ${displayedNote.scientificPitch}. ${describeFingering(displayedNote)}`,
-    [displayedNote],
+    () => `${displayedPitch.primarySolfege} ${displayedPitch.displayPitch}. ${describeFingering(displayedFingering)}`,
+    [displayedFingering, displayedPitch],
   );
 
-  useEffect(() => {
-    generationRef.current = state.transitionGeneration;
-  }, [state.transitionGeneration]);
+  useEffect(() => { generationRef.current = state.transitionGeneration; }, [state.transitionGeneration]);
 
   useEffect(() => {
     const supported = ClariminiSynth.isSupported();
@@ -90,76 +106,76 @@ export function ClariminiApp() {
     };
   }, []);
 
-  useEffect(() => {
-    synthRef.current?.setEnabled(state.soundEnabled);
-  }, [state.soundEnabled]);
+  useEffect(() => { synthRef.current?.setEnabled(state.soundEnabled); }, [state.soundEnabled]);
 
   useEffect(() => {
-    if (state.selectedNoteId === state.displayedNoteId) {
-      return;
+    if (displayedFingering.poseAvailability !== "verified-photo" && state.viewMode !== "focus") {
+      dispatch({ type: "SET_VIEW_MODE", viewMode: "focus" });
     }
+  }, [displayedFingering.poseAvailability, state.viewMode]);
+
+  useEffect(() => {
+    if (state.selectedFingeringId === state.displayedFingeringId) return;
 
     let active = true;
     const generation = state.transitionGeneration;
+    const target = selectedFingering;
     const pendingTimer = window.setTimeout(() => {
       if (active) setPendingVisible(true);
     }, 300);
 
-    const stageWidth = Math.min(560, Math.max(320, window.innerWidth));
-    const width = choosePoseWidth(stageWidth, window.devicePixelRatio || 1);
-    void poseBitmapCache
-      .load(state.selectedNoteId, width)
-      .then(() => {
-        if (!active) return;
-        dispatch({
-          type: "TARGET_READY",
-          noteId: state.selectedNoteId,
-          generation,
+    const commitReady = () => {
+      if (!active) return;
+      window.clearTimeout(pendingTimer);
+      setPendingVisible(false);
+      dispatch({ type: "TARGET_READY", fingeringId: target.id, generation });
+    };
+
+    if (target.poseAvailability !== "verified-photo" || !target.poseId) {
+      queueMicrotask(commitReady);
+    } else {
+      const stageWidth = Math.min(560, Math.max(320, window.innerWidth));
+      const width = choosePoseWidth(stageWidth, window.devicePixelRatio || 1);
+      void poseBitmapCache
+        .load(target.poseId as CanonicalPoseId, width)
+        .then(commitReady)
+        .catch(() => {
+          if (!active) return;
+          window.clearTimeout(pendingTimer);
+          setPendingVisible(false);
+          setAssetError(`${selectedPitch.primarySolfege} 자세를 불러오지 못했습니다. 다시 눌러 주세요.`);
         });
-      })
-      .catch(() => {
-        if (!active) return;
-        setPendingVisible(false);
-        setAssetError(`${selectedNote.solfege} 자세를 불러오지 못했습니다. 다시 눌러 주세요.`);
-      });
+    }
 
     return () => {
       active = false;
       window.clearTimeout(pendingTimer);
     };
-  }, [
-    selectedNote.solfege,
-    state.displayedNoteId,
-    state.selectedNoteId,
-    state.transitionGeneration,
-  ]);
+  }, [selectedFingering, selectedPitch.primarySolfege, state.displayedFingeringId, state.selectedFingeringId, state.transitionGeneration]);
 
   useEffect(() => {
-    if (displayedRef.current === state.displayedNoteId) return;
-    displayedRef.current = state.displayedNoteId;
-    const message = previousNote
-      ? describeFingerChanges(getFingerChanges(previousNote, displayedNote))
+    if (displayedRef.current === state.displayedFingeringId) return;
+    displayedRef.current = state.displayedFingeringId;
+    const changed = previousFingering
+      ? describeFingerChanges(getFingerChanges(previousFingering, displayedFingering))
       : "기본 자세입니다.";
-    setLiveText(`${displayedNote.solfege} ${displayedNote.scientificPitch}. ${message}`);
-  }, [displayedNote, previousNote, state.displayedNoteId]);
+    const message = previousFingering && previousFingering.pitchId === displayedFingering.pitchId
+      ? `음높이는 같고 다른 운지로 바꿉니다. ${changed}`
+      : changed;
+    setLiveText(`${displayedPitch.primarySolfege} ${displayedPitch.displayPitch}. ${message}`);
+  }, [displayedFingering, displayedPitch, previousFingering, state.displayedFingeringId]);
 
   useEffect(() => {
     const preload = () => {
-      const width = choosePoseWidth(
-        Math.min(560, Math.max(320, window.innerWidth)),
-        window.devicePixelRatio || 1,
-      );
-      for (const note of NOTES) {
-        if (note.id === "C3") continue;
-        void fetch(poseUrlFor(note.id, width), { cache: "force-cache" }).catch(() => undefined);
+      const width = choosePoseWidth(Math.min(560, Math.max(320, window.innerWidth)), window.devicePixelRatio || 1);
+      for (const fingering of LOW_FINGERINGS.slice(1, 3)) {
+        if (!fingering.poseId) continue;
+        void fetch(poseUrlFor(fingering.poseId as CanonicalPoseId, width), { cache: "force-cache" }).catch(() => undefined);
       }
     };
-
     let idleHandle: number | null = null;
     const fallback = window.setTimeout(preload, 1800);
-    if (window.requestIdleCallback) {
-      idleHandle = window.requestIdleCallback(preload, { timeout: 2200 });
-    }
+    if (window.requestIdleCallback) idleHandle = window.requestIdleCallback(preload, { timeout: 2200 });
     return () => {
       window.clearTimeout(fallback);
       if (idleHandle !== null) window.cancelIdleCallback?.(idleHandle);
@@ -168,9 +184,7 @@ export function ClariminiApp() {
 
   useEffect(() => {
     if (!("serviceWorker" in navigator)) return;
-    const register = () => {
-      void navigator.serviceWorker.register("/sw.js", { scope: "/" }).catch(() => undefined);
-    };
+    const register = () => { void navigator.serviceWorker.register("/sw.js", { scope: "/" }).catch(() => undefined); };
     if (document.readyState === "complete") {
       register();
       return;
@@ -179,67 +193,68 @@ export function ClariminiApp() {
     return () => window.removeEventListener("load", register);
   }, []);
 
-  const selectNote = useCallback(
-    (note: NoteDefinition) => {
-      setPendingVisible(false);
-      setAssetError(null);
-      if (note.id === state.selectedNoteId && note.id === state.displayedNoteId) {
-        setDiagramPulse((value) => value + 1);
-        return;
-      }
-      dispatch({ type: "SELECT_NOTE", noteId: note.id });
-    },
-    [state.displayedNoteId, state.selectedNoteId],
-  );
+  const selectFingering = useCallback((fingering: FingeringVariant) => {
+    setPendingVisible(false);
+    setAssetError(null);
+    if (fingering.id === state.selectedFingeringId && fingering.id === state.displayedFingeringId) {
+      setDiagramPulse((value) => value + 1);
+    }
+    dispatch({
+      type: "SELECT_FINGERING",
+      fingeringId: fingering.id,
+      register: fingering.register,
+      poseId: renderPoseId(fingering),
+    });
+  }, [state.displayedFingeringId, state.selectedFingeringId]);
 
-  useEffect(() => {
-    selectNoteRef.current = selectNote;
-  }, [selectNote]);
+  useEffect(() => { selectFingeringRef.current = selectFingering; }, [selectFingering]);
 
   useEffect(() => {
     const keyOwners = new Map<string, ActiveKey>();
+
+    const stopAllKeys = () => {
+      synthRef.current?.stop();
+      keyOwners.clear();
+    };
+
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.repeat || !/^[1-8]$/.test(event.key)) return;
-      const note = NOTES[Number(event.key) - 1];
-      const owner = `key:${event.code || event.key}`;
-      keyOwners.set(event.code || event.key, {
-        owner,
-        note,
-        startedAt: performance.now(),
-      });
-      selectNoteRef.current(note);
-      void synthRef.current?.start(note, owner);
+      const shortcut = resolveShortcut(event);
+      if (!shortcut) return;
+      event.preventDefault();
+      const fingering = getFingeringById(shortcut.fingeringId);
+      const pitch = getPitchForFingering(fingering);
+      const key = event.code;
+      const owner = `key:${shortcut.register}:${key}:${fingering.id}`;
+      keyOwners.set(key, { owner, pitch, startedAt: performance.now() });
+      selectFingeringRef.current(fingering);
+      void synthRef.current?.start(pitch, owner);
     };
+
     const handleKeyUp = (event: KeyboardEvent) => {
-      if (!/^[1-8]$/.test(event.key)) return;
-      const key = event.code || event.key;
-      const activeKey = keyOwners.get(key);
-      if (activeKey) {
-        synthRef.current?.stop(activeKey.owner);
-        if (performance.now() - activeKey.startedAt <= SHORT_KEY_TAP_MS) {
-          void synthRef.current?.playOneShot(
-            activeKey.note,
-            `key-tap:${key}:${activeKey.startedAt}`,
-            430,
-          );
-        }
+      const activeKey = keyOwners.get(event.code);
+      if (!activeKey) return;
+      event.preventDefault();
+      const releasedCurrentOwner = synthRef.current?.stop(activeKey.owner) ?? false;
+      if (releasedCurrentOwner && performance.now() - activeKey.startedAt <= SHORT_KEY_TAP_MS) {
+        void synthRef.current?.playOneShot(activeKey.pitch, `key-tap:${event.code}:${activeKey.startedAt}`, 430);
       }
-      keyOwners.delete(key);
+      keyOwners.delete(event.code);
     };
+
     const handleVisibility = () => {
-      if (document.visibilityState === "hidden") {
-        synthRef.current?.stop();
-        keyOwners.clear();
-      }
+      if (document.visibilityState === "hidden") stopAllKeys();
     };
 
     window.addEventListener("keydown", handleKeyDown);
     window.addEventListener("keyup", handleKeyUp);
+    window.addEventListener("blur", stopAllKeys);
     document.addEventListener("visibilitychange", handleVisibility);
     return () => {
       window.removeEventListener("keydown", handleKeyDown);
       window.removeEventListener("keyup", handleKeyUp);
+      window.removeEventListener("blur", stopAllKeys);
       document.removeEventListener("visibilitychange", handleVisibility);
+      stopAllKeys();
     };
   }, []);
 
@@ -248,55 +263,56 @@ export function ClariminiApp() {
     synthRef.current?.setEnabled(enabled);
     dispatch({ type: "SET_SOUND_ENABLED", enabled });
     window.localStorage.setItem(SOUND_PREFERENCE_KEY, String(enabled));
-    if (enabled) {
-      void synthRef.current?.unlock();
-    }
+    if (enabled) void synthRef.current?.unlock();
   }, [state.soundEnabled]);
 
-  const handleTransitionEnd = useCallback((noteId: NoteId) => {
-    dispatch({
-      type: "TRANSITION_SETTLED",
-      noteId,
-      generation: generationRef.current,
-    });
+  const handleTransitionEnd = useCallback((fingeringId: FingeringId) => {
+    dispatch({ type: "TRANSITION_SETTLED", fingeringId, generation: generationRef.current });
   }, []);
 
-  const startSustain = useCallback((note: NoteDefinition, owner: string) => {
-    void synthRef.current?.start(note, owner);
+  const startSustain = useCallback((pitch: PitchDefinition, owner: string) => {
+    void synthRef.current?.start(pitch, owner);
   }, []);
-  const stopSustain = useCallback((owner: string) => {
-    synthRef.current?.stop(owner);
-  }, []);
-  const playOneShot = useCallback((note: NoteDefinition, owner: string) => {
-    void synthRef.current?.playOneShot(note, owner, 430);
+  const stopSustain = useCallback(
+    (owner: string) => synthRef.current?.stop(owner) ?? false,
+    [],
+  );
+  const playOneShot = useCallback((pitch: PitchDefinition, owner: string) => {
+    void synthRef.current?.playOneShot(pitch, owner, 430);
   }, []);
 
-  const targetIsPending = state.selectedNoteId !== state.displayedNoteId;
+  const selectRegister = useCallback((register: RegisterId) => {
+    dispatch({ type: "SET_ACTIVE_REGISTER", register });
+  }, []);
+
+  const selectorFingerings = getDefaultFingerings(state.activeRegister);
+  const variants = state.activeRegister === selectedFingering.register
+    ? getVariants(selectedFingering.register, selectedFingering.pitchId)
+    : [];
+  const targetIsPending = state.selectedFingeringId !== state.displayedFingeringId;
   const pendingLabel = targetIsPending
     ? pendingVisible
-      ? `${selectedNote.solfege} 운지 준비 중`
+      ? `${selectedPitch.primarySolfege} 운지 준비 중`
       : assetError
     : null;
 
   return (
     <div className="clarimini-page">
       <main className="app-shell">
-        <AppHeader
-          soundEnabled={state.soundEnabled}
-          soundAvailable={soundAvailable}
-          onToggleSound={handleToggleSound}
-        />
+        <AppHeader soundEnabled={state.soundEnabled} soundAvailable={soundAvailable} onToggleSound={handleToggleSound} />
 
         <div className="app-main">
           <CurrentNoteCard
-            note={displayedNote}
-            isInitial={!previousNote && displayedNote.id === "C3"}
+            fingering={displayedFingering}
+            pitch={displayedPitch}
+            isInitial={!previousFingering && displayedFingering.id === "low-c4"}
             pendingLabel={pendingLabel}
           />
 
           <PoseStage
-            note={displayedNote}
-            previousNoteId={state.previousNoteId}
+            fingering={displayedFingering}
+            pitch={displayedPitch}
+            previousFingering={previousFingering}
             viewMode={state.viewMode}
             slowMode={state.slowMode}
             replayNonce={state.replayNonce}
@@ -305,16 +321,15 @@ export function ClariminiApp() {
 
           <section className="fingering-insight" aria-labelledby="movement-title">
             <FingeringDiagram
-              note={displayedNote}
+              fingering={displayedFingering}
+              pitch={displayedPitch}
               changes={fingerChanges}
               animationKey={`${state.replayNonce}-${diagramPulse}`}
             />
             <div className="movement-card">
               <p className="movement-card__eyebrow">이번에 바뀌는 손가락</p>
               <h2 id="movement-title">{movementText}</h2>
-              <p className="movement-card__direction">
-                왼손은 화면 오른쪽 · 오른손은 화면 왼쪽
-              </p>
+              <p className="movement-card__direction">왼손은 화면 오른쪽 · 오른손은 화면 왼쪽</p>
               <p className="sr-only">{accessibleFingering}</p>
             </div>
           </section>
@@ -324,6 +339,7 @@ export function ClariminiApp() {
           <ControlBar
             slowMode={state.slowMode}
             viewMode={state.viewMode}
+            viewAvailable={displayedFingering.poseAvailability === "verified-photo"}
             onReplay={() => {
               dispatch({ type: "REPLAY" });
               setDiagramPulse((value) => value + 1);
@@ -331,21 +347,26 @@ export function ClariminiApp() {
             onToggleSlow={() => dispatch({ type: "TOGGLE_SLOW_MODE" })}
             onToggleView={() => dispatch({ type: "TOGGLE_VIEW_MODE" })}
           />
+          <RegisterTabs activeRegister={state.activeRegister} onSelect={selectRegister} />
           <NoteSelector
-            notes={NOTES}
-            selectedNoteId={state.selectedNoteId}
-            displayedNoteId={state.displayedNoteId}
-            pending={state.selectedNoteId !== state.displayedNoteId}
-            onSelect={selectNote}
+            register={state.activeRegister}
+            fingerings={selectorFingerings}
+            selectedFingeringId={state.selectedFingeringId}
+            displayedFingeringId={state.displayedFingeringId}
+            pending={targetIsPending}
+            onSelect={selectFingering}
             onSustainStart={startSustain}
             onSustainEnd={stopSustain}
             onOneShot={playOneShot}
           />
+          <FingeringVariantSelector
+            variants={variants}
+            selectedFingeringId={state.selectedFingeringId}
+            onSelect={selectFingering}
+          />
         </div>
 
-        <div className="sr-only" aria-live="polite" aria-atomic="true">
-          {liveText}
-        </div>
+        <div className="sr-only" aria-live="polite" aria-atomic="true">{liveText}</div>
       </main>
     </div>
   );

@@ -1,4 +1,5 @@
-import type { FingerId, NoteId } from "./fingerings";
+import type { FingerId } from "./fingerings";
+import type { CanonicalPoseId } from "./poseManifest";
 
 export interface MaskBounds {
   x: number;
@@ -14,7 +15,7 @@ export interface MotionVector {
 
 export interface PoseFingerMask {
   id: string;
-  poseId: NoteId;
+  poseId: CanonicalPoseId;
   fingerId: FingerId;
   maskSrc: string;
   bounds: Readonly<MaskBounds>;
@@ -23,8 +24,8 @@ export interface PoseFingerMask {
 }
 
 export interface TransitionMask {
-  fromPoseId: NoteId;
-  toPoseId: NoteId;
+  fromPoseId: CanonicalPoseId;
+  toPoseId: CanonicalPoseId;
   fingerId: FingerId;
   sourceMaskId: string;
   targetMaskId: string;
@@ -44,8 +45,8 @@ export const MOTION_MASKS = Object.freeze({
 });
 
 export function getVerifiedTransitionMasks(
-  fromPoseId: NoteId,
-  toPoseId: NoteId,
+  fromPoseId: CanonicalPoseId,
+  toPoseId: CanonicalPoseId,
   fingerIds?: readonly FingerId[],
 ): readonly TransitionMask[] {
   const allowedFingers = fingerIds ? new Set(fingerIds) : null;
@@ -62,6 +63,6 @@ export function getPoseFingerMask(maskId: string): PoseFingerMask | undefined {
   return POSE_FINGER_MASKS.find((mask) => mask.id === maskId && mask.status === "verified");
 }
 
-export function hasVerifiedTransitionMask(fromPoseId: NoteId, toPoseId: NoteId): boolean {
+export function hasVerifiedTransitionMask(fromPoseId: CanonicalPoseId, toPoseId: CanonicalPoseId): boolean {
   return getVerifiedTransitionMasks(fromPoseId, toPoseId).length > 0;
 }

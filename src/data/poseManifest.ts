@@ -1,9 +1,8 @@
-import type { NoteDefinition, NoteId } from "./fingerings";
-
 export type PoseStatus = "mvp-canonical" | "provisional";
 export type PoseKind = "canonical" | "alternate" | "unmapped-view";
 export type PoseView = "front" | "angle";
-export type PoseSlug = Lowercase<NoteId>;
+export type CanonicalPoseId = "C3" | "D3" | "E3" | "F3" | "G3" | "A3" | "B3" | "C4";
+export type PoseSlug = Lowercase<CanonicalPoseId>;
 export type DerivativeWidth = 640 | 960 | 1280;
 
 export interface PoseDimensions {
@@ -20,8 +19,8 @@ export interface PoseManifestEntry {
   kind: PoseKind;
   view: PoseView;
   status: PoseStatus;
-  noteId: NoteId | null;
-  pairedPoseId: NoteId | null;
+  noteId: CanonicalPoseId | null;
+  pairedPoseId: CanonicalPoseId | null;
   meaning: string;
   dimensions: Readonly<PoseDimensions>;
   bytes: number;
@@ -32,11 +31,11 @@ export interface PoseManifestEntry {
 }
 
 export interface CanonicalPoseEntry extends PoseManifestEntry {
-  id: NoteId;
+  id: CanonicalPoseId;
   kind: "canonical";
   view: "front";
   status: "mvp-canonical";
-  noteId: NoteId;
+  noteId: CanonicalPoseId;
   slug: PoseSlug;
   derivatives: PoseDerivatives;
 }
@@ -49,7 +48,7 @@ interface SourceMetadata {
   bytes: number;
   sha256: string;
   meaning: string;
-  noteId?: NoteId;
+  noteId?: CanonicalPoseId;
   validationNote?: string;
 }
 
@@ -376,13 +375,36 @@ export const POSE_MANIFEST: readonly PoseManifestEntry[] = Object.freeze([
   ...ANGLE_POSES,
 ]);
 
+export type ChromaticPoseGroup = "Cs4" | "Ds4" | "Fs4" | "Gs4" | "As4";
+
+function requireProvisionalFrontPose(number: number): PoseManifestEntry {
+  const id = `front-${String(number).padStart(2, "0")}`;
+  const pose = POSE_MANIFEST.find((entry) => entry.id === id);
+  if (!pose || pose.view !== "front" || pose.status !== "provisional") {
+    throw new Error(`반음 후보 포즈가 없습니다: ${id}`);
+  }
+  return pose;
+}
+
+/** 파일명으로 음 그룹만 분류하며, 실제 variant에는 연결하지 않는다. */
+export const CHROMATIC_POSE_CANDIDATES: Readonly<Record<ChromaticPoseGroup, readonly PoseManifestEntry[]>> = Object.freeze({
+  Cs4: Object.freeze([13, 22].map(requireProvisionalFrontPose)),
+  Ds4: Object.freeze([18, 21, 23].map(requireProvisionalFrontPose)),
+  Fs4: Object.freeze([12, 14, 15].map(requireProvisionalFrontPose)),
+  Gs4: Object.freeze([4, 8, 9].map(requireProvisionalFrontPose)),
+  As4: Object.freeze([3, 5, 7, 10].map(requireProvisionalFrontPose)),
+});
+
+/** 제작자·연주자 또는 동등한 실기 검증 기록이 없어 현재 승격된 반음 사진은 없다. */
+export const VERIFIED_CHROMATIC_POSES: readonly PoseManifestEntry[] = Object.freeze([]);
+
 function isCanonicalPose(entry: PoseManifestEntry): entry is CanonicalPoseEntry {
   return entry.status === "mvp-canonical" && entry.noteId !== null;
 }
 
 const canonicalEntries = POSE_MANIFEST.filter(isCanonicalPose);
 
-function requireCanonicalPose(noteId: NoteId): CanonicalPoseEntry {
+function requireCanonicalPose(noteId: CanonicalPoseId): CanonicalPoseEntry {
   const pose = canonicalEntries.find((entry) => entry.noteId === noteId);
   if (!pose) {
     throw new Error(`Canonical pose가 없습니다: ${noteId}`);
@@ -390,7 +412,7 @@ function requireCanonicalPose(noteId: NoteId): CanonicalPoseEntry {
   return pose;
 }
 
-export const CANONICAL_POSES: Readonly<Record<NoteId, CanonicalPoseEntry>> = Object.freeze({
+export const CANONICAL_POSES: Readonly<Record<CanonicalPoseId, CanonicalPoseEntry>> = Object.freeze({
   C3: requireCanonicalPose("C3"),
   D3: requireCanonicalPose("D3"),
   E3: requireCanonicalPose("E3"),
@@ -401,8 +423,6 @@ export const CANONICAL_POSES: Readonly<Record<NoteId, CanonicalPoseEntry>> = Obj
   C4: requireCanonicalPose("C4"),
 });
 
-export function getCanonicalPose(
-  note: NoteId | Pick<NoteDefinition, "id" | "poseId">,
-): CanonicalPoseEntry {
-  return CANONICAL_POSES[typeof note === "string" ? note : note.poseId];
+export function getCanonicalPose(poseId: CanonicalPoseId): CanonicalPoseEntry {
+  return CANONICAL_POSES[poseId];
 }

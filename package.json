@@ -13,7 +13,7 @@
     "assets:prepare": "node scripts/prepare-assets.mjs && node scripts/create-pose-contact-sheet.mjs && node scripts/create-pwa-icons.mjs && node scripts/create-social-card.mjs",
     "typecheck": "tsc --noEmit --incremental false",
     "test:unit": "vitest run --config vitest.config.ts",
-    "test:rendered": "node --test tests/rendered-html.test.mjs",
+    "test:rendered": "node --test tests/rendered-html.test.mjs tests/service-worker-cache.test.mjs",
     "test": "npm run test:unit && npm run build && npm run test:rendered",
     "verify": "npm run assets:audit && npm run typecheck && npm run lint && npm run test",
     "lint": "eslint . --ignore-pattern dist --ignore-pattern .next --ignore-pattern .vinext --ignore-pattern .wrangler --ignore-pattern public"

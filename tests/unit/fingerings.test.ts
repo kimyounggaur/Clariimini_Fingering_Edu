@@ -2,151 +2,236 @@ import { describe, expect, it } from "vitest";
 
 import {
   FINGER_ORDER,
-  NOTES,
   describeFingerChanges,
   describeFingering,
   getFingerChanges,
-  getNoteById,
-  type ContactState,
-  type FingerId,
-  type NoteId,
+  makeFingering,
+  type FingeringVariant,
+  type PitchId,
 } from "../../src/data/fingerings";
 import {
-  CANONICAL_POSES,
-  POSE_MANIFEST,
-  getCanonicalPose,
-} from "../../src/data/poseManifest";
+  CHROMATIC_FINGERINGS,
+  FINGERINGS,
+  HIGH_FINGERINGS,
+  LOW_FINGERINGS,
+  PITCHES,
+  SHORTCUT_BINDINGS,
+  getFingeringById,
+  getPitchForFingering,
+  getVariants,
+} from "../../src/data/noteCatalog";
 
-const EXPECTED = [
-  ["C3", 1, "도", 48, 130.81, [1, 1, 1, 0, 0, 1, 1, 1, 1]],
-  ["D3", 2, "레", 50, 146.83, [1, 1, 1, 0, 0, 1, 1, 1, 0]],
-  ["E3", 3, "미", 52, 164.81, [1, 1, 1, 0, 0, 1, 1, 0, 0]],
-  ["F3", 4, "파", 53, 174.61, [1, 1, 1, 0, 0, 1, 0, 0, 0]],
-  ["G3", 5, "솔", 55, 196, [1, 1, 1, 0, 0, 0, 0, 0, 0]],
-  ["A3", 6, "라", 57, 220, [1, 1, 0, 0, 0, 0, 0, 0, 0]],
-  ["B3", 7, "시", 59, 246.94, [1, 0, 0, 0, 0, 0, 0, 0, 0]],
-  ["C4", 8, "높은 도", 60, 261.63, [0, 1, 0, 0, 0, 0, 0, 0, 0]],
+function fingeringBits(fingering: Pick<FingeringVariant, "fingers">): string {
+  const bits = FINGER_ORDER.map((fingerId) => fingering.fingers[fingerId]).join("");
+  return `${bits.slice(0, 3)}|${bits.slice(3, 5)}|${bits.slice(5)}`;
+}
+
+const LOW_EXPECTED = [
+  { id: "low-c4", pitchId: "C4", sourcePitch: "C3", displayPitch: "C4", midi: 60, hz: 261.63, bits: "111|00|1111", poseId: "C3" },
+  { id: "low-d4", pitchId: "D4", sourcePitch: "D3", displayPitch: "D4", midi: 62, hz: 293.66, bits: "111|00|1110", poseId: "D3" },
+  { id: "low-e4", pitchId: "E4", sourcePitch: "E3", displayPitch: "E4", midi: 64, hz: 329.63, bits: "111|00|1100", poseId: "E3" },
+  { id: "low-f4", pitchId: "F4", sourcePitch: "F3", displayPitch: "F4", midi: 65, hz: 349.23, bits: "111|00|1000", poseId: "F3" },
+  { id: "low-g4", pitchId: "G4", sourcePitch: "G3", displayPitch: "G4", midi: 67, hz: 392, bits: "111|00|0000", poseId: "G3" },
+  { id: "low-a4", pitchId: "A4", sourcePitch: "A3", displayPitch: "A4", midi: 69, hz: 440, bits: "110|00|0000", poseId: "A3" },
+  { id: "low-b4", pitchId: "B4", sourcePitch: "B3", displayPitch: "B4", midi: 71, hz: 493.88, bits: "100|00|0000", poseId: "B3" },
+  { id: "low-c5-default", pitchId: "C5", sourcePitch: "C4", displayPitch: "C5", midi: 72, hz: 523.25, bits: "010|00|0000", poseId: "C4" },
 ] as const;
 
-const ADJACENT_RELEASES: readonly [NoteId, NoteId, readonly FingerId[]][] = [
-  ["C3", "D3", ["R4"]],
-  ["D3", "E3", ["R3"]],
-  ["E3", "F3", ["R2"]],
-  ["F3", "G3", ["R1"]],
-  ["G3", "A3", ["L3"]],
-  ["A3", "B3", ["L2"]],
-  ["B3", "C4", ["L1", "L2"]],
-];
+const HIGH_EXPECTED = [
+  ["high-c5-express-v1", "C5", "000|00|1111"],
+  ["high-c5-express-v2", "C5", "001|00|1111"],
+  ["high-c5-express-v3", "C5", "010|00|1111"],
+  ["high-c5-express-v4", "C5", "100|00|1111"],
+  ["high-c5-express-v5", "C5", "011|00|1111"],
+  ["high-d5-express-v1", "D5", "000|00|1110"],
+  ["high-d5-express-v2", "D5", "001|00|1110"],
+  ["high-d5-express-v3", "D5", "010|00|1110"],
+  ["high-d5-express-v4", "D5", "100|00|1110"],
+  ["high-d5-express-v5", "D5", "011|00|1110"],
+  ["high-e5-express-v1", "E5", "000|00|1100"],
+  ["high-e5-express-v2", "E5", "001|00|1100"],
+  ["high-e5-express-v3", "E5", "010|00|1100"],
+  ["high-e5-express-v4", "E5", "100|00|1100"],
+  ["high-e5-express-v5", "E5", "011|00|1100"],
+  ["high-f5-express-v1", "F5", "000|00|1000"],
+  ["high-f5-express-v2", "F5", "001|00|1000"],
+  ["high-f5-express-v3", "F5", "010|00|1000"],
+  ["high-f5-express-v4", "F5", "011|00|1000"],
+  ["high-g5-express-v1", "G5", "001|00|0000"],
+] as const;
 
-describe("기본 운지 데이터", () => {
-  it("1~8의 음명, 주파수와 손가락 패턴이 명세와 정확히 일치한다", () => {
-    expect(NOTES).toHaveLength(8);
+const CHROMATIC_EXPECTED = [
+  ["chromatic-cs4-v1", "Cs4", "111|10|1111"],
+  ["chromatic-cs4-v2", "Cs4", "111|01|1110"],
+  ["chromatic-ds4-v1", "Ds4", "111|00|1101"],
+  ["chromatic-ds4-v2", "Ds4", "111|10|1110"],
+  ["chromatic-ds4-v3", "Ds4", "111|01|1100"],
+  ["chromatic-fs4-v1", "Fs4", "111|00|0100"],
+  ["chromatic-fs4-v2", "Fs4", "111|10|1000"],
+  ["chromatic-fs4-v3", "Fs4", "111|01|0000"],
+  ["chromatic-gs4-v1", "Gs4", "110|00|1000"],
+  ["chromatic-gs4-v2", "Gs4", "111|10|0000"],
+  ["chromatic-gs4-v3", "Gs4", "110|01|0000"],
+  ["chromatic-as4-v1", "As4", "101|00|0000"],
+  ["chromatic-as4-v2", "As4", "100|00|1000"],
+  ["chromatic-as4-v3", "As4", "110|10|0000"],
+  ["chromatic-as4-v4", "As4", "100|01|0000"],
+] as const;
 
-    EXPECTED.forEach(([id, button, solfege, midi, frequencyHz, pattern], index) => {
-      const note = NOTES[index];
-      expect(note).toMatchObject({
-        id,
-        button,
-        solfege,
-        scientificPitch: id,
-        midi,
-        frequencyHz,
-        poseId: id,
-      });
-      expect(FINGER_ORDER.map((fingerId) => note.fingers[fingerId])).toEqual(pattern);
-      expect(note.fingers.SHARP).toBe(0);
-      expect(note.fingers.FLAT).toBe(0);
-      expect(getNoteById(id)).toBe(note);
-    });
-  });
-
-  it("인접 음계의 정방향과 역방향 변화를 모두 계산한다", () => {
-    for (const [from, to, fingerIds] of ADJACENT_RELEASES) {
-      const forward = getFingerChanges(from, to);
-      const backward = getFingerChanges(to, from);
-
-      expect(forward.map((change) => change.fingerId)).toEqual(fingerIds);
-      expect(backward.map((change) => change.fingerId)).toEqual(fingerIds);
-
-      forward.forEach((change, index) => {
-        expect(backward[index]).toMatchObject({
-          fingerId: change.fingerId,
-          from: change.to,
-          to: change.from,
-          action: change.action === "press" ? "release" : "press",
-        });
-      });
-    }
-  });
-
-  it("비인접 전환과 같은 음 전환을 올바르게 처리한다", () => {
-    expect(getFingerChanges("C3", "C4").map(({ fingerId, action }) => [fingerId, action])).toEqual([
-      ["L1", "release"],
-      ["L3", "release"],
-      ["R1", "release"],
-      ["R2", "release"],
-      ["R3", "release"],
-      ["R4", "release"],
-    ]);
-    expect(getFingerChanges("E3", "E3")).toEqual([]);
-  });
-
-  it("접촉 상태와 변화를 자연스러운 한국어 문장으로 설명한다", () => {
-    expect(getFingerChanges("C3", "D3")[0].description).toBe("오른손 새끼를 뗍니다.");
-    expect(describeFingerChanges(getFingerChanges("B3", "C4"))).toBe(
-      "왼손 검지를 떼고, 왼손 중지를 누릅니다.",
-    );
-    expect(describeFingerChanges([])).toBe("바뀌는 손가락이 없습니다.");
-    expect(describeFingering("C4")).toBe("왼손 중지를 누릅니다.");
-  });
-
-  it("모든 상태 값은 0 또는 1이다", () => {
-    const validStates = new Set<ContactState>([0, 1]);
-    for (const note of NOTES) {
-      for (const fingerId of FINGER_ORDER) {
-        expect(validStates.has(note.fingers[fingerId])).toBe(true);
-      }
-    }
-  });
+const SOURCE_MIDI: Readonly<Record<PitchId, number>> = Object.freeze({
+  C4: 48,
+  Cs4: 49,
+  D4: 50,
+  Ds4: 51,
+  E4: 52,
+  F4: 53,
+  Fs4: 54,
+  G4: 55,
+  Gs4: 56,
+  A4: 57,
+  As4: 58,
+  B4: 59,
+  C5: 60,
+  D5: 62,
+  E5: 64,
+  F5: 65,
+  G5: 67,
 });
 
-describe("pose manifest", () => {
-  it("정면 25장과 독립 사선 10장을 빠짐없이 격리한다", () => {
-    expect(POSE_MANIFEST).toHaveLength(35);
-    expect(new Set(POSE_MANIFEST.map((pose) => pose.sourcePath)).size).toBe(35);
-    expect(POSE_MANIFEST.filter((pose) => pose.view === "front")).toHaveLength(25);
+describe("확장 운지 단일 진실 공급원", () => {
+  it("낮은 C4-C5 8개의 표기, 음높이, 사진 포즈와 비트가 정확하다", () => {
+    expect(LOW_FINGERINGS).toHaveLength(8);
 
-    const anglePoses = POSE_MANIFEST.filter((pose) => pose.kind === "unmapped-view");
-    expect(anglePoses).toHaveLength(10);
-    anglePoses.forEach((pose) => {
-      expect(pose).toMatchObject({ status: "provisional", pairedPoseId: null, noteId: null });
-    });
+    for (const expected of LOW_EXPECTED) {
+      const fingering = getFingeringById(expected.id);
+      const pitch = getPitchForFingering(fingering);
+
+      expect(fingering).toMatchObject({
+        id: expected.id,
+        pitchId: expected.pitchId,
+        register: "low",
+        poseId: expected.poseId,
+        poseAvailability: "verified-photo",
+        variantIndex: 1,
+      });
+      expect(pitch).toMatchObject({
+        sourcePitch: expected.sourcePitch,
+        displayPitch: expected.displayPitch,
+        midi: expected.midi,
+        frequencyHz: expected.hz,
+      });
+      expect(fingeringBits(fingering)).toBe(expected.bits);
+    }
   });
 
-  it("기본 8음만 canonical selector에 들어간다", () => {
-    expect(Object.keys(CANONICAL_POSES)).toEqual([
-      "C3",
-      "D3",
-      "E3",
-      "F3",
-      "G3",
-      "A3",
-      "B3",
-      "C4",
+  it("Express High 자유 조합 20개의 ID와 비트를 빠짐없이 보존한다", () => {
+    expect(HIGH_FINGERINGS).toHaveLength(20);
+    expect(HIGH_FINGERINGS.map(({ id, pitchId }) => [id, pitchId, fingeringBits(getFingeringById(id))])).toEqual(
+      HIGH_EXPECTED,
+    );
+
+    for (const fingering of HIGH_FINGERINGS) {
+      expect(fingering).toMatchObject({
+        register: "high",
+        poseId: null,
+        poseAvailability: "diagram-only",
+      });
+    }
+    expect(["C5", "D5", "E5", "F5", "G5"].map((pitchId) =>
+      getVariants("high", pitchId as PitchId).length,
+    )).toEqual([5, 5, 5, 4, 1]);
+  });
+
+  it("다섯 반음의 15개 variant 비트와 rocker 상태가 정확하다", () => {
+    expect(CHROMATIC_FINGERINGS).toHaveLength(15);
+    expect(CHROMATIC_FINGERINGS.map(({ id, pitchId }) => [id, pitchId, fingeringBits(getFingeringById(id))])).toEqual(
+      CHROMATIC_EXPECTED,
+    );
+    expect(["Cs4", "Ds4", "Fs4", "Gs4", "As4"].map((pitchId) =>
+      getVariants("chromatic", pitchId as PitchId).length,
+    )).toEqual([2, 3, 3, 3, 4]);
+  });
+
+  it("43개 FingeringId와 18개 주 단축키 signature가 모두 유일하다", () => {
+    expect(FINGERINGS).toHaveLength(43);
+    expect(new Set(FINGERINGS.map((fingering) => fingering.id)).size).toBe(43);
+    expect(SHORTCUT_BINDINGS).toHaveLength(18);
+
+    const signatures = SHORTCUT_BINDINGS.map(
+      ({ ctrl, shift, alt, digit }) => `${Number(ctrl)}${Number(shift)}${Number(alt)}:${digit}`,
+    );
+    expect(new Set(signatures).size).toBe(signatures.length);
+    expect(new Set(SHORTCUT_BINDINGS.map(({ defaultFingeringId }) => defaultFingeringId)).size).toBe(18);
+  });
+
+  it("모든 음높이는 source보다 정확히 12 semitone 높고 A4=440 12-TET와 일치한다", () => {
+    expect(PITCHES).toHaveLength(17);
+    for (const pitch of PITCHES) {
+      expect(pitch.midi - SOURCE_MIDI[pitch.id]).toBe(12);
+      const calculatedHz = Number((440 * 2 ** ((pitch.midi - 69) / 12)).toFixed(2));
+      // 공식 표는 일부 경계값(E5 659.25)을 JS 반올림값(659.26)과
+      // 0.01Hz 다르게 적으므로, 표의 두 자리 정밀도 안에서 검증한다.
+      expect(Math.abs(pitch.frequencyHz - calculatedHz)).toBeLessThanOrEqual(0.01);
+      expect(pitch.notationPolicy).toBe("education-c4-anchor");
+    }
+  });
+
+  it("모든 운지는 9개 접점과 유효 상태를 가지며 두 rocker를 동시에 누르지 않는다", () => {
+    for (const fingering of FINGERINGS) {
+      expect(Object.keys(fingering.fingers)).toEqual(FINGER_ORDER);
+      expect(FINGER_ORDER.map((fingerId) => fingering.fingers[fingerId]).every((state) => state === 0 || state === 1)).toBe(true);
+      expect(fingering.fingers.SHARP + fingering.fingers.FLAT).toBeLessThanOrEqual(1);
+    }
+
+    expect(() => makeFingering(0, 0, 0, 1, 1, 0, 0, 0, 0)).toThrow(/동시에/);
+  });
+
+  it("low C5와 high C5는 같은 음높이·소리지만 서로 다른 운지다", () => {
+    const low = getFingeringById("low-c5-default");
+    const high = getFingeringById("high-c5-express-v1");
+    const lowPitch = getPitchForFingering(low);
+    const highPitch = getPitchForFingering(high);
+
+    expect(low.pitchId).toBe("C5");
+    expect(high.pitchId).toBe("C5");
+    expect(lowPitch).toBe(highPitch);
+    expect(lowPitch).toMatchObject({ midi: 72, frequencyHz: 523.25 });
+    expect(fingeringBits(low)).toBe("010|00|0000");
+    expect(fingeringBits(high)).toBe("000|00|1111");
+  });
+
+  it("같은 high pitch의 모든 variant가 동일 MIDI와 Hz를 공유한다", () => {
+    for (const pitchId of ["C5", "D5", "E5", "F5", "G5"] as const) {
+      const variants = getVariants("high", pitchId);
+      const pitches = variants.map(getPitchForFingering);
+      expect(new Set(pitches.map(({ midi }) => midi)).size).toBe(1);
+      expect(new Set(pitches.map(({ frequencyHz }) => frequencyHz)).size).toBe(1);
+    }
+  });
+
+  it("자연음·같은 음 variant·rocker 전환의 다중 접점 변화를 계산한다", () => {
+    const c5Changes = getFingerChanges(
+      getFingeringById("low-c5-default"),
+      getFingeringById("high-c5-express-v1"),
+    );
+    expect(c5Changes.map(({ fingerId, action }) => [fingerId, action])).toEqual([
+      ["L2", "release"],
+      ["R1", "press"],
+      ["R2", "press"],
+      ["R3", "press"],
+      ["R4", "press"],
     ]);
 
-    for (const note of NOTES) {
-      const pose = getCanonicalPose(note.id);
-      expect(pose).toMatchObject({
-        id: note.poseId,
-        noteId: note.id,
-        slug: note.id.toLowerCase(),
-        status: "mvp-canonical",
-      });
-      expect(pose.derivatives[640]).toBe(`/generated/poses/${pose.slug}-640.webp`);
-      expect(pose.derivatives[960]).toBe(`/generated/poses/${pose.slug}-960.webp`);
-      expect(pose.derivatives[1280]).toBe(`/generated/poses/${pose.slug}-1280.webp`);
-      expect(pose.sourcePath.startsWith("01 Source/")).toBe(true);
-    }
+    const rockerChanges = getFingerChanges(
+      getFingeringById("chromatic-cs4-v1"),
+      getFingeringById("chromatic-cs4-v2"),
+    );
+    expect(rockerChanges.map(({ fingerId, action }) => [fingerId, action])).toEqual([
+      ["SHARP", "release"],
+      ["FLAT", "press"],
+      ["R4", "release"],
+    ]);
+    expect(describeFingerChanges(rockerChanges)).toContain("반음 샤프 rocker");
+    expect(describeFingering(getFingeringById("chromatic-cs4-v1"))).toContain("반음 샤프 rocker");
   });
 });

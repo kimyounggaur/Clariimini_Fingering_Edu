@@ -4,7 +4,7 @@ import "./globals.css";
 
 const baseMetadata: Metadata = {
   title: "클라리미니 운지 배우기",
-  description: "숫자 1–8로 도부터 높은 도까지, 손가락 움직임을 보며 익히는 모바일 운지 학습 앱",
+  description: "C4–G5 자연음과 반음을 Ctrl·Shift·Alt 숫자로 익히는 클라리미니 운지 학습 앱",
   applicationName: "클라리미니 운지",
   manifest: "/manifest.webmanifest",
   appleWebApp: {
@@ -36,7 +36,7 @@ export async function generateMetadata(): Promise<Metadata> {
     metadataBase: origin,
     openGraph: {
       title: "클라리미니 운지 배우기",
-      description: "숫자 1–8로 손가락 움직임을 보며 도부터 높은 도까지 익혀요.",
+      description: "낮은 계이름, 높은 계이름, 반음을 사진과 공식 운지 도식으로 익혀요.",
       type: "website",
       locale: "ko_KR",
       images: [{ url: socialImage, width: 1200, height: 630, alt: "클라리미니 운지 배우기" }],
@@ -44,7 +44,7 @@ export async function generateMetadata(): Promise<Metadata> {
     twitter: {
       card: "summary_large_image",
       title: "클라리미니 운지 배우기",
-      description: "숫자 1–8로 손가락 움직임을 보며 도부터 높은 도까지 익혀요.",
+      description: "낮은 계이름, 높은 계이름, 반음을 사진과 공식 운지 도식으로 익혀요.",
       images: [socialImage],
     },
   };

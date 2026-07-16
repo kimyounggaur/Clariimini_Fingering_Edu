@@ -18,6 +18,8 @@
   --note-a3: #9bbdec;
   --note-b3: #b7a6df;
   --note-c4: #e5a2bc;
+  --note-high: #a9c8f5;
+  --note-chromatic: #d7b4e8;
   --system-font: Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 * {
@@ -106,13 +108,13 @@ button:focus-visible,
 .app-header__brand {
   display: grid;
   place-items: center;
-  width: 42px;
+  width: 54px;
   height: 42px;
   border: 2px solid var(--ink);
   border-radius: 14px 14px 18px 18px;
   background: var(--accent-soft);
   color: var(--accent);
-  font-size: 13px;
+  font-size: 11px;
   font-weight: 900;
   letter-spacing: -0.06em;
   box-shadow: inset 0 -4px 0 rgb(31 90 88 / 10%);
@@ -217,6 +219,8 @@ button:focus-visible,
 .current-note--note-a3 { --note-color: var(--note-a3); }
 .current-note--note-b3 { --note-color: var(--note-b3); }
 .current-note--note-c4 { --note-color: var(--note-c4); }
+.current-note--note-high { --note-color: var(--note-high); }
+.current-note--note-chromatic { --note-color: var(--note-chromatic); }
 
 .current-note__number {
   display: grid;
@@ -266,6 +270,17 @@ button:focus-visible,
   font-weight: 900;
 }
 
+.current-note__variant {
+  margin: 3px 0 0;
+  overflow: hidden;
+  color: var(--ink-muted);
+  font-size: 11px;
+  font-weight: 750;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .current-note__status {
   display: flex;
   flex-direction: column;
@@ -276,6 +291,19 @@ button:focus-visible,
   font-size: 12px;
   font-weight: 750;
   text-align: right;
+}
+
+.current-note__status kbd {
+  padding: 3px 7px;
+  border: 1px solid var(--line);
+  border-bottom-width: 2px;
+  border-radius: 7px;
+  background: var(--white);
+  color: var(--ink);
+  font-family: var(--system-font);
+  font-size: 11px;
+  font-weight: 900;
+  white-space: nowrap;
 }
 
 .current-note__pending {
@@ -387,6 +415,148 @@ button:focus-visible,
   backdrop-filter: blur(8px);
 }
 
+.vector-stage {
+  display: grid;
+  place-items: center;
+  padding: 32px 12px 42px;
+  background:
+    radial-gradient(circle at 50% 42%, rgb(217 238 234 / 72%), transparent 52%),
+    linear-gradient(160deg, #fffdfa, #f2ede5);
+}
+
+.vector-stage::after {
+  inset: auto 24% 18px;
+}
+
+.vector-stage__label {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 2;
+  padding: 6px 9px;
+  border: 1px solid rgb(32 29 25 / 12%);
+  border-radius: 999px;
+  background: rgb(255 253 250 / 92%);
+  color: var(--ink-muted);
+  font-size: 11px;
+  font-weight: 850;
+}
+
+.vector-instrument {
+  display: block;
+  width: min(100%, 330px);
+  height: 100%;
+  min-height: 260px;
+  overflow: visible;
+  filter: drop-shadow(0 16px 18px rgb(63 48 30 / 10%));
+}
+
+.vector-mouthpiece,
+.vector-bell {
+  fill: #c8c0b5;
+  stroke: #6f675e;
+  stroke-width: 3;
+}
+
+.vector-body {
+  fill: url("#instrument-body");
+  stroke: #6f675e;
+  stroke-width: 3;
+}
+
+.vector-hand-label {
+  fill: var(--ink-muted);
+  font-family: var(--system-font);
+  font-size: 13px;
+  font-weight: 850;
+}
+
+.vector-contact {
+  --contact-delay: 0ms;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.vector-contact__key {
+  stroke-width: 4;
+  transition:
+    fill 240ms cubic-bezier(0.22, 1, 0.36, 1) var(--contact-delay),
+    stroke 240ms cubic-bezier(0.22, 1, 0.36, 1) var(--contact-delay),
+    transform 240ms cubic-bezier(0.22, 1, 0.36, 1) var(--contact-delay);
+}
+
+.vector-contact.is-pressed .vector-contact__key {
+  fill: var(--ink);
+  stroke: var(--ink);
+}
+
+.vector-contact.is-open .vector-contact__key {
+  fill: white;
+  stroke: #777067;
+}
+
+.vector-contact__label {
+  fill: var(--ink-muted);
+  font-family: var(--system-font);
+  font-size: 12px;
+  font-weight: 950;
+  pointer-events: none;
+}
+
+.vector-contact.is-pressed .vector-contact__label {
+  fill: white;
+}
+
+.vector-contact__motion {
+  fill: none;
+  stroke: #d95240;
+  stroke-width: 4;
+  opacity: 0;
+  animation: vector-contact-pulse 560ms cubic-bezier(0.22, 1, 0.36, 1) var(--contact-delay);
+}
+
+.vector-stage.is-slow .vector-contact__motion {
+  animation-duration: 760ms;
+}
+
+.vector-rocker-outline {
+  fill: none;
+  stroke: #6f675e;
+  stroke-width: 3;
+  pointer-events: none;
+}
+
+.vector-stage__status {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  left: 12px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 7px 10px;
+  border: 1px solid rgb(32 29 25 / 10%);
+  border-radius: 12px;
+  background: rgb(255 253 250 / 92%);
+  color: var(--ink-muted);
+  font-size: 11px;
+}
+
+.vector-stage__status b {
+  overflow: hidden;
+  color: var(--accent);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@keyframes vector-contact-pulse {
+  0% { opacity: 0; transform: scale(1.5); }
+  30% { opacity: 0.9; }
+  100% { opacity: 0; transform: scale(0.8); }
+}
+
 .fingering-insight {
   display: grid;
   grid-template-columns: 150px minmax(0, 1fr);
@@ -475,6 +645,33 @@ button:focus-visible,
   opacity: 0;
   transform-box: fill-box;
   transform-origin: center;
+}
+
+.diagram-change-ring--rocker {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.diagram-rocker__half {
+  stroke-width: 2;
+}
+
+.diagram-rocker__divider {
+  stroke: #8f887f;
+  stroke-width: 1.5;
+}
+
+.diagram-rocker__label {
+  fill: var(--ink-muted);
+  font-family: var(--system-font);
+  font-size: 10px;
+  font-weight: 950;
+  pointer-events: none;
+}
+
+.diagram-rocker__half.is-pressed + .diagram-rocker__label,
+.diagram-rocker__half.is-pressed ~ .diagram-rocker__label {
+  fill: white;
 }
 
 .diagram-key-group.is-press .diagram-change-ring {
@@ -570,6 +767,10 @@ button:focus-visible,
   border-top: 1px solid var(--line);
   box-shadow: 0 -12px 30px rgb(68 54 37 / 7%);
   backdrop-filter: blur(16px);
+  max-height: min(58dvh, 470px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
 }
 
 .control-bar {
@@ -601,9 +802,51 @@ button:focus-visible,
   box-shadow: inset 0 0 0 1px var(--accent);
 }
 
+.control-bar button:disabled {
+  cursor: not-allowed;
+  opacity: 0.62;
+}
+
 .control-bar button span {
   font-size: 16px;
   font-weight: 950;
+}
+
+.register-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+  margin-bottom: 9px;
+}
+
+.register-tabs button {
+  display: flex;
+  min-width: 0;
+  min-height: 52px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 6px 4px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: var(--white);
+  font-size: 12px;
+  font-weight: 900;
+  touch-action: manipulation;
+}
+
+.register-tabs button small {
+  color: var(--ink-muted);
+  font-size: 9px;
+  font-weight: 750;
+}
+
+.register-tabs button[aria-selected="true"] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: #123e3d;
+  box-shadow: inset 0 0 0 1px var(--accent);
 }
 
 .note-selector__heading {
@@ -633,7 +876,7 @@ button:focus-visible,
 
 .note-selector {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(var(--selector-columns, 4), minmax(0, 1fr));
   gap: 8px;
 }
 
@@ -666,6 +909,8 @@ button:focus-visible,
 .note-button--note-a3 { --note-color: var(--note-a3); }
 .note-button--note-b3 { --note-color: var(--note-b3); }
 .note-button--note-c4 { --note-color: var(--note-c4); }
+.note-button--note-high { --note-color: var(--note-high); }
+.note-button--note-chromatic { --note-color: var(--note-chromatic); }
 
 .note-button:active {
   transform: scale(0.97);
@@ -687,12 +932,10 @@ button:focus-visible,
 }
 
 .note-button__name {
-  overflow: hidden;
   font-size: 13px;
   font-weight: 900;
   line-height: 1.1;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .note-button__pitch {
@@ -712,6 +955,87 @@ button:focus-visible,
   text-align: center;
 }
 
+.note-button__modifier {
+  position: absolute;
+  right: 6px;
+  bottom: 4px;
+  color: rgb(33 29 25 / 58%);
+  font-size: 8px;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+.variant-selector {
+  margin-top: 9px;
+}
+
+.variant-selector__heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 2px 6px;
+}
+
+.variant-selector__heading h2,
+.variant-selector__heading span {
+  margin: 0;
+}
+
+.variant-selector__heading h2 {
+  font-size: 13px;
+  font-weight: 900;
+}
+
+.variant-selector__heading span {
+  color: var(--ink-muted);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.variant-selector__chips {
+  display: flex;
+  gap: 7px;
+  padding: 2px 2px 5px;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scrollbar-width: thin;
+}
+
+.variant-chip {
+  display: inline-flex;
+  min-width: max-content;
+  min-height: 46px;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--white);
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 800;
+  scroll-snap-align: start;
+  touch-action: manipulation;
+}
+
+.variant-chip b {
+  display: grid;
+  place-items: center;
+  width: 25px;
+  height: 25px;
+  border-radius: 50%;
+  background: var(--paper-deep);
+  color: var(--accent);
+  font-size: 10px;
+}
+
+.variant-chip[aria-checked="true"] {
+  border-color: var(--ink);
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 1px var(--ink);
+}
+
 @media (max-width: 380px) {
   .app-header {
     min-height: 62px;
@@ -719,8 +1043,9 @@ button:focus-visible,
   }
 
   .app-header__brand {
-    width: 38px;
+    width: 48px;
     height: 38px;
+    font-size: 9px;
   }
 
   .sound-toggle {
@@ -769,6 +1094,20 @@ button:focus-visible,
   .note-button__name {
     font-size: 12px;
   }
+
+  .register-tabs button {
+    font-size: 11px;
+  }
+
+  .note-selector__heading p {
+    display: none;
+  }
+}
+
+@media (min-width: 560px) {
+  .note-selector[data-count="5"] {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
 }
 
 @media (max-height: 700px) {
@@ -782,6 +1121,10 @@ button:focus-visible,
 
   .note-selector__heading p {
     display: none;
+  }
+
+  .bottom-panel {
+    max-height: 60dvh;
   }
 }
 
@@ -873,6 +1216,7 @@ button:focus-visible,
 
   .current-note,
   .pose-stage,
+  .vector-stage__status,
   .diagram-card,
   .movement-card,
   .control-bar button,
@@ -909,6 +1253,14 @@ button:focus-visible,
   .legend-dot--open {
     fill: Canvas;
     background: Canvas;
+    border-color: CanvasText;
+  }
+
+  .register-tabs button,
+  .variant-chip {
+    forced-color-adjust: none;
+    background: Canvas;
+    color: CanvasText;
     border-color: CanvasText;
   }
 }
