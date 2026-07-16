@@ -1,0 +1,1268 @@
+{
+  "schemaVersion": 1,
+  "algorithmVersion": "clarimini-translation-only-v1",
+  "referencePoseId": "C3",
+  "transformPolicy": "translation-only; no rotation; no scaling; no source-pixel crop",
+  "canvas": {
+    "width": 1625,
+    "height": 3106,
+    "background": "#ffffff"
+  },
+  "alignment": {
+    "method": "median midpoint of dark instrument edges in a stable lower-body strip",
+    "threshold": 80,
+    "sampleRect": {
+      "x": 450,
+      "y": 2350,
+      "width": 750,
+      "height": 500
+    },
+    "targetCenterlineX": 840.5,
+    "targetSelection": "minimax integer no-crop translation with C3 as the exact reference",
+    "maximumResidualPx": 0.5,
+    "reference": {
+      "poseId": "C3",
+      "sourceCenterlineX": 838.5,
+      "offsetX": 2,
+      "registeredCenterlineX": 840.5
+    },
+    "anchorSampleRects": {
+      "mouthpiece": {
+        "x": 450,
+        "y": 100,
+        "width": 750,
+        "height": 400
+      },
+      "body": {
+        "x": 450,
+        "y": 2350,
+        "width": 750,
+        "height": 500
+      },
+      "bell": {
+        "x": 450,
+        "y": 2700,
+        "width": 750,
+        "height": 300
+      }
+    }
+  },
+  "focusRect": {
+    "x": 0,
+    "y": 460,
+    "width": 1625,
+    "height": 1680
+  },
+  "focusDetection": {
+    "method": "union of canonical lateral hand ink, padded and rounded outward",
+    "darkThreshold": 245,
+    "lateralDistanceFromCenterline": 300,
+    "minimumDarkPixelsPerRow": 3,
+    "searchTop": 360,
+    "searchBottomExclusive": 2100,
+    "paddingY": 40,
+    "roundingGrid": 20,
+    "leftBandEnd": 540,
+    "rightBandStart": 1141,
+    "rawBounds": {
+      "x": 0,
+      "y": 510,
+      "width": 1625,
+      "height": 1590
+    },
+    "perPoseBounds": {
+      "C3": {
+        "x": 2,
+        "y": 537,
+        "width": 1623,
+        "height": 1563
+      },
+      "D3": {
+        "x": 1,
+        "y": 537,
+        "width": 1623,
+        "height": 1563
+      },
+      "E3": {
+        "x": 0,
+        "y": 536,
+        "width": 1623,
+        "height": 1564
+      },
+      "F3": {
+        "x": 1,
+        "y": 536,
+        "width": 1622,
+        "height": 1564
+      },
+      "G3": {
+        "x": 0,
+        "y": 537,
+        "width": 1624,
+        "height": 1563
+      },
+      "A3": {
+        "x": 2,
+        "y": 537,
+        "width": 1622,
+        "height": 1563
+      },
+      "B3": {
+        "x": 2,
+        "y": 537,
+        "width": 1622,
+        "height": 1563
+      },
+      "C4": {
+        "x": 2,
+        "y": 510,
+        "width": 1622,
+        "height": 1590
+      }
+    },
+    "coverage": {
+      "C3": true,
+      "D3": true,
+      "E3": true,
+      "F3": true,
+      "G3": true,
+      "A3": true,
+      "B3": true,
+      "C4": true
+    },
+    "allCanonicalBoundsContained": true
+  },
+  "webp": {
+    "widths": [
+      640,
+      960,
+      1280
+    ],
+    "heights": {
+      "640": 1223,
+      "960": 1835,
+      "1280": 2447
+    },
+    "resizeKernel": "lanczos3",
+    "quality": 95,
+    "nearLossless": true,
+    "smartSubsample": false,
+    "effort": 6
+  },
+  "poseOrder": [
+    "C3",
+    "D3",
+    "E3",
+    "F3",
+    "G3",
+    "A3",
+    "B3",
+    "C4"
+  ],
+  "poses": {
+    "C3": {
+      "id": "C3",
+      "slug": "c3",
+      "button": 1,
+      "solfege": "도",
+      "status": "verified",
+      "source": {
+        "assetId": "front-20",
+        "path": "01 Source/계이름 운지(크몽)[작업용]디테일01-20도.png",
+        "sha256": "f4666bbd63726b425a821209a5cb629cf2fb45f8c48f3b5ecb823e61fdb4f222",
+        "byteSize": 160299,
+        "width": 1623,
+        "height": 3106,
+        "channels": 3,
+        "hasAlpha": false,
+        "decodedPixelSha256": "9a25e1597d3928680a14c21ae0d6579e50eb128e06459f8f617e4871594261ae"
+      },
+      "inputSize": {
+        "width": 1623,
+        "height": 3106
+      },
+      "outputSize": {
+        "width": 1625,
+        "height": 3106
+      },
+      "offsetX": 2,
+      "offsetY": 0,
+      "transform": {
+        "translateX": 2,
+        "translateY": 0,
+        "rotationDegrees": 0,
+        "scaleX": 1,
+        "scaleY": 1
+      },
+      "sourceCenterlineX": 838.5,
+      "registeredCenterlineX": 840.5,
+      "centerlineResidualPx": 0,
+      "anchors": {
+        "mouthpiece": {
+          "sourceCenterX": 838.5,
+          "registeredCenterX": 840.5,
+          "sampleRect": {
+            "x": 450,
+            "y": 100,
+            "width": 750,
+            "height": 400
+          },
+          "acceptedRows": 400,
+          "medianSpan": 283
+        },
+        "body": {
+          "sourceCenterX": 838.5,
+          "registeredCenterX": 840.5,
+          "sampleRect": {
+            "x": 450,
+            "y": 2350,
+            "width": 750,
+            "height": 500
+          },
+          "acceptedRows": 500,
+          "medianSpan": 483
+        },
+        "bell": {
+          "sourceCenterX": 838.5,
+          "registeredCenterX": 840.5,
+          "sampleRect": {
+            "x": 450,
+            "y": 2700,
+            "width": 750,
+            "height": 300
+          },
+          "acceptedRows": 300,
+          "medianSpan": 499
+        }
+      },
+      "focusRect": {
+        "x": 0,
+        "y": 460,
+        "width": 1625,
+        "height": 1680
+      },
+      "lateralHandInkBounds": {
+        "x": 2,
+        "y": 537,
+        "width": 1623,
+        "height": 1563
+      },
+      "focusContainsHandInk": true,
+      "whitePaddingVerified": true,
+      "pixelPreservationVerified": true,
+      "cacheKey": "b993d8b7256a5050dfda537b3cbec5d0f5919fc7ab41e8a329cf71c0d0809b44",
+      "files": {
+        "png": {
+          "path": "/generated/poses/c3.png",
+          "width": 1625,
+          "height": 3106,
+          "channels": 3,
+          "hasAlpha": false,
+          "byteSize": 152612,
+          "sha256": "a9d03d103065e43f84ecfd17a3317fcf5211809c638daef09735fe9ed956e5c1"
+        },
+        "webp": {
+          "640": {
+            "path": "/generated/poses/c3-640.webp",
+            "width": 640,
+            "height": 1223,
+            "channels": 3,
+            "hasAlpha": false,
+            "byteSize": 58506,
+            "sha256": "d938487935c8d92aa82403ce3fb53f691b073d2d26acae6988a919cc3ceda5e8",
+            "meanAbsoluteChannelError": 0,
+            "maximumChannelError": 0
+          },
+          "960": {
+            "path": "/generated/poses/c3-960.webp",
+            "width": 960,
+            "height": 1835,
+            "channels": 3,
+            "hasAlpha": false,
+            "byteSize": 97174,
+            "sha256": "3e0328e2108ca84c28ba17e7edc03ed0a9874af9d82479dd74aff0ea6d97e109",
+            "meanAbsoluteChannelError": 0,
+            "maximumChannelError": 0
+          },
+          "1280": {
+            "path": "/generated/poses/c3-1280.webp",
+            "width": 1280,
+            "height": 2447,
+            "channels": 3,
+            "hasAlpha": false,
+            "byteSize": 137600,
+            "sha256": "1a9a26fbc2bb9adb7103f97882fe070e89bb64198eeb3e0273f18bebabf7d827",
+            "meanAbsoluteChannelError": 0,
+            "maximumChannelError": 0
+          }
+        }
+      }
+    },
+    "D3": {
+      "id": "D3",
+      "slug": "d3",
+      "button": 2,
+      "solfege": "레",
+      "status": "verified",
+      "source": {
+        "assetId": "front-19",
+        "path": "01 Source/계이름 운지(크몽)[작업용]디테일01-19레.png",
+        "sha256": "b772cf0deaf1aca5f92da11ae7c957882b72087c9a7c5de69d728d7683707b42",
+        "byteSize": 165895,
+        "width": 1623,
+        "height": 3106,
+        "channels": 3,
+        "hasAlpha": false,
+        "decodedPixelSha256": "83ac271c655b2c8ce4bb6357d3835734335025deacc4f9274e96ad3c2dc547aa"
+      },
+      "inputSize": {
+        "width": 1623,
+        "height": 3106
+      },
+      "outputSize": {
+        "width": 1625,
+        "height": 3106
+      },
+      "offsetX": 1,
+      "offsetY": 0,
+      "transform": {
+        "translateX": 1,
+        "translateY": 0,
+        "rotationDegrees": 0,
+        "scaleX": 1,
+        "scaleY": 1
+      },
+      "sourceCenterlineX": 839,
+      "registeredCenterlineX": 840,
+      "centerlineResidualPx": 0.5,
+      "anchors": {
+        "mouthpiece": {
+          "sourceCenterX": 839,
+          "registeredCenterX": 840,
+          "sampleRect": {
+            "x": 450,
+            "y": 100,
+            "width": 750,
+            "height": 400
+          },
+          "acceptedRows": 400,
+          "medianSpan": 284
+        },
+        "body": {
+          "sourceCenterX": 839,
+          "registeredCenterX": 840,
+          "sampleRect": {
+            "x": 450,
+            "y": 2350,
+            "width": 750,
+            "height": 500
+          },
+          "acceptedRows": 500,
+          "medianSpan": 482.5
+        },
+        "bell": {
+          "sourceCenterX": 839,
+          "registeredCenterX": 840,
+          "sampleRect": {
+            "x": 450,
+            "y": 2700,
+            "width": 750,
+            "height": 300
+          },
+          "acceptedRows": 300,
+          "medianSpan": 498
+        }
+      },
+      "focusRect": {
+        "x": 0,
+        "y": 460,
+        "width": 1625,
+        "height": 1680
+      },
+      "lateralHandInkBounds": {
+        "x": 1,
+        "y": 537,
+        "width": 1623,
+        "height": 1563
+      },
+      "focusContainsHandInk": true,
+      "whitePaddingVerified": true,
+      "pixelPreservationVerified": true,
+      "cacheKey": "d6cfed5197597e26b7e932746771ea6d8cf3076d72e5ec3d21b5a0f4d97ec390",
+      "files": {
+        "png": {
+          "path": "/generated/poses/d3.png",
+          "width": 1625,
+          "height": 3106,
+          "channels": 3,
+          "hasAlpha": false,
+          "byteSize": 158067,
+          "sha256": "6303f0623de5ddc9340348adb936111658148b5ddce335a358aa2cd7b29a6ea2"
+        },
+        "webp": {
+          "640": {
+            "path": "/generated/poses/d3-640.webp",
+            "width": 640,
+            "height": 1223,
+            "channels": 3,
+            "hasAlpha": false,
+            "byteSize": 50042,
+            "sha256": "75c2a7063eaddb0167a954c7026f00723e6810c055fb1854f4f8932d636bbd21",
+            "meanAbsoluteChannelError": 0.033175,
+            "maximumChannelError": 1
+          },
+          "960": {
+            "path": "/generated/poses/d3-960.webp",
+            "width": 960,
+            "height": 1835,
+            "channels": 3,
+            "hasAlpha": false,
+            "byteSize": 87014,
+            "sha256": "1865ef44fca53cbbd2440674c00ea19e16b020347a4f1f8ca229038153f99639",
+            "meanAbsoluteChannelError": 0.025638,
+            "maximumChannelError": 1
+          },
+          "1280": {
+            "path": "/generated/poses/d3-1280.webp",
+            "width": 1280,
+            "height": 2447,
+            "channels": 3,
+            "hasAlpha": false,
+            "byteSize": 125828,
+            "sha256": "6af5305d9e3ee9f914af8ee9dedd5750c26cd42ad4cab6b89533546cada4b7d4",
+            "meanAbsoluteChannelError": 0.018915,
+            "maximumChannelError": 1
+          }
+        }
+      }
+    },
+    "E3": {
+      "id": "E3",
+      "slug": "e3",
+      "button": 3,
+      "solfege": "미",
+      "status": "verified",
+      "source": {
+        "assetId": "front-17",
+        "path": "01 Source/계이름 운지(크몽)[작업용]디테일01-17미.png",
+        "sha256": "058dd55a913e9d49e2b23a6cf9b054a6f4fcd863dee00a67964328e7535e708c",
+        "byteSize": 170681,
+        "width": 1623,
+        "height": 3106,
+        "channels": 3,
+        "hasAlpha": false,
+        "decodedPixelSha256": "e7bbfd9462db42fb7f7d307635591f96f2ff78a203084ff37960da628308a316"
+      },
+      "inputSize": {
+        "width": 1623,
+        "height": 3106
+      },
+      "outputSize": {
+        "width": 1625,
+        "height": 3106
+      },
+      "offsetX": 0,
+      "offsetY": 0,
+      "transform": {
+        "translateX": 0,
+        "translateY": 0,
+        "rotationDegrees": 0,
+        "scaleX": 1,
+        "scaleY": 1
+      },
+      "sourceCenterlineX": 841,
+      "registeredCenterlineX": 841,
+      "centerlineResidualPx": 0.5,
+      "anchors": {
+        "mouthpiece": {
+          "sourceCenterX": 841,
+          "registeredCenterX": 841,
+          "sampleRect": {
+            "x": 450,
+            "y": 100,
+            "width": 750,
+            "height": 400
+          },
+          "acceptedRows": 400,
+          "medianSpan": 284
+        },
+        "body": {
+          "sourceCenterX": 841,
+          "registeredCenterX": 841,
+          "sampleRect": {
+            "x": 450,
+            "y": 2350,
+            "width": 750,
+            "height": 500
+          },
+          "acceptedRows": 500,
+          "medianSpan": 482
+        },
+        "bell": {
+          "sourceCenterX": 841,
+          "registeredCenterX": 841,
+          "sampleRect": {
+            "x": 450,
+            "y": 2700,
+            "width": 750,
+            "height": 300
+          },
+          "acceptedRows": 300,
+          "medianSpan": 498
+        }
+      },
+      "focusRect": {
+        "x": 0,
+        "y": 460,
+        "width": 1625,
+        "height": 1680
+      },
+      "lateralHandInkBounds": {
+        "x": 0,
+        "y": 536,
+        "width": 1623,
+        "height": 1564
+      },
+      "focusContainsHandInk": true,
+      "whitePaddingVerified": true,
+      "pixelPreservationVerified": true,
+      "cacheKey": "566805cf5e8d5c7e01e0e6ddb685dfcc7d49cd39cce0c6d27193597239d36fa9",
+      "files": {
+        "png": {
+          "path": "/generated/poses/e3.png",
+          "width": 1625,
+          "height": 3106,
+          "channels": 3,
+          "hasAlpha": false,
+          "byteSize": 162611,
+          "sha256": "78d132a710426c4bba0593f7a26fb5622731c25b18b92fad45b7b20a1c9055aa"
+        },
+        "webp": {
+          "640": {
+            "path": "/generated/poses/e3-640.webp",
+            "width": 640,
+            "height": 1223,
+            "channels": 3,
+            "hasAlpha": false,
+            "byteSize": 51108,
+            "sha256": "9a57806088a6351b438c0019afdf8c17acac77eb0bb0a2c899f1dc63a7964744",
+            "meanAbsoluteChannelError": 0.033894,
+            "maximumChannelError": 1
+          },
+          "960": {
+            "path": "/generated/poses/e3-960.webp",
+            "width": 960,
+            "height": 1835,
+            "channels": 3,
+            "hasAlpha": false,
+            "byteSize": 89422,
+            "sha256": "f0c9eaca960f09d7efca2a835242a628fdde8e31d6ce078019ed4a62574ec6b1",
+            "meanAbsoluteChannelError": 0.026239,
+            "maximumChannelError": 1
+          },
+          "1280": {
+            "path": "/generated/poses/e3-1280.webp",
+            "width": 1280,
+            "height": 2447,
+            "channels": 3,
+            "hasAlpha": false,
+            "byteSize": 128888,
+            "sha256": "1ccbb889b7dc717c6d14e2be168f480ea977310873c313b012e1a160278ea681",
+            "meanAbsoluteChannelError": 0.018904,
+            "maximumChannelError": 1
+          }
+        }
+      }
+    },
+    "F3": {
+      "id": "F3",
+      "slug": "f3",
+      "button": 4,
+      "solfege": "파",
+      "status": "verified",
+      "source": {
+        "assetId": "front-16",
+        "path": "01 Source/계이름 운지(크몽)[작업용]디테일01-16파.png",
+        "sha256": "d16f707386a10080b17a06017fa48a31ce6bd301c643e7fd4db10882943b0003",
+        "byteSize": 174346,
+        "width": 1622,
+        "height": 3106,
+        "channels": 3,
+        "hasAlpha": false,
+        "decodedPixelSha256": "764fce7fead00cfc6bade923d4aa222533abe30c3bd1fc9583b78b69320a649c"
+      },
+      "inputSize": {
+        "width": 1622,
+        "height": 3106
+      },
+      "outputSize": {
+        "width": 1625,
+        "height": 3106
+      },
+      "offsetX": 1,
+      "offsetY": 0,
+      "transform": {
+        "translateX": 1,
+        "translateY": 0,
+        "rotationDegrees": 0,
+        "scaleX": 1,
+        "scaleY": 1
+      },
+      "sourceCenterlineX": 840,
+      "registeredCenterlineX": 841,
+      "centerlineResidualPx": 0.5,
+      "anchors": {
+        "mouthpiece": {
+          "sourceCenterX": 840,
+          "registeredCenterX": 841,
+          "sampleRect": {
+            "x": 450,
+            "y": 100,
+            "width": 750,
+            "height": 400
+          },
+          "acceptedRows": 400,
+          "medianSpan": 284
+        },
+        "body": {
+          "sourceCenterX": 840,
+          "registeredCenterX": 841,
+          "sampleRect": {
+            "x": 450,
+            "y": 2350,
+            "width": 750,
+            "height": 500
+          },
+          "acceptedRows": 500,
+          "medianSpan": 482
+        },
+        "bell": {
+          "sourceCenterX": 840,
+          "registeredCenterX": 841,
+          "sampleRect": {
+            "x": 450,
+            "y": 2700,
+            "width": 750,
+            "height": 300
+          },
+          "acceptedRows": 300,
+          "medianSpan": 498
+        }
+      },
+      "focusRect": {
+        "x": 0,
+        "y": 460,
+        "width": 1625,
+        "height": 1680
+      },
+      "lateralHandInkBounds": {
+        "x": 1,
+        "y": 536,
+        "width": 1622,
+        "height": 1564
+      },
+      "focusContainsHandInk": true,
+      "whitePaddingVerified": true,
+      "pixelPreservationVerified": true,
+      "cacheKey": "5926c0a00775f02c00782d48a18d88770aad48626e709f778b3f6b7055d3a623",
+      "files": {
+        "png": {
+          "path": "/generated/poses/f3.png",
+          "width": 1625,
+          "height": 3106,
+          "channels": 3,
+          "hasAlpha": false,
+          "byteSize": 165722,
+          "sha256": "0467b763db9a5ddb706689074a177f79491106111afcde2e6c3e5639b63ce214"
+        },
+        "webp": {
+          "640": {
+            "path": "/generated/poses/f3-640.webp",
+            "width": 640,
+            "height": 1223,
+            "channels": 3,
+            "hasAlpha": false,
+            "byteSize": 52638,
+            "sha256": "4c96985c207c49e8aadf4f40d22697c7601561833453adf10cfc65100418ce73",
+            "meanAbsoluteChannelError": 0.035036,
+            "maximumChannelError": 1
+          },
+          "960": {
+            "path": "/generated/poses/f3-960.webp",
+            "width": 960,
+            "height": 1835,
+            "channels": 3,
+            "hasAlpha": false,
+            "byteSize": 91944,
+            "sha256": "99a792d166065fa7f03fa5b2a95e347f0dd5e77685917336722e85e28d631d5a",
+            "meanAbsoluteChannelError": 0.027152,
+            "maximumChannelError": 1
+          },
+          "1280": {
+            "path": "/generated/poses/f3-1280.webp",
+            "width": 1280,
+            "height": 2447,
+            "channels": 3,
+            "hasAlpha": false,
+            "byteSize": 133202,
+            "sha256": "0f2a9eac830dd0914084bfbde02f206bfa66b7d225ad56ad98ec7a0c2a73fc0a",
+            "meanAbsoluteChannelError": 0.019757,
+            "maximumChannelError": 1
+          }
+        }
+      }
+    },
+    "G3": {
+      "id": "G3",
+      "slug": "g3",
+      "button": 5,
+      "solfege": "솔",
+      "status": "verified",
+      "source": {
+        "assetId": "front-11",
+        "path": "01 Source/계이름 운지(크몽)[작업용]디테일01-11솔.png",
+        "sha256": "75bb8743f1a3e898a4b15deadfc1c1e29c57cd746e8bfdbf078cabdcb47bc269",
+        "byteSize": 174445,
+        "width": 1625,
+        "height": 3106,
+        "channels": 3,
+        "hasAlpha": false,
+        "decodedPixelSha256": "9a5e58c41ce454bbae2ecb32707a657d98881943bd28e0980c23b5aed453501b"
+      },
+      "inputSize": {
+        "width": 1625,
+        "height": 3106
+      },
+      "outputSize": {
+        "width": 1625,
+        "height": 3106
+      },
+      "offsetX": 0,
+      "offsetY": 0,
+      "transform": {
+        "translateX": 0,
+        "translateY": 0,
+        "rotationDegrees": 0,
+        "scaleX": 1,
+        "scaleY": 1
+      },
+      "sourceCenterlineX": 840.5,
+      "registeredCenterlineX": 840.5,
+      "centerlineResidualPx": 0,
+      "anchors": {
+        "mouthpiece": {
+          "sourceCenterX": 840.5,
+          "registeredCenterX": 840.5,
+          "sampleRect": {
+            "x": 450,
+            "y": 100,
+            "width": 750,
+            "height": 400
+          },
+          "acceptedRows": 400,
+          "medianSpan": 283
+        },
+        "body": {
+          "sourceCenterX": 840.5,
+          "registeredCenterX": 840.5,
+          "sampleRect": {
+            "x": 450,
+            "y": 2350,
+            "width": 750,
+            "height": 500
+          },
+          "acceptedRows": 500,
+          "medianSpan": 483
+        },
+        "bell": {
+          "sourceCenterX": 840.5,
+          "registeredCenterX": 840.5,
+          "sampleRect": {
+            "x": 450,
+            "y": 2700,
+            "width": 750,
+            "height": 300
+          },
+          "acceptedRows": 300,
+          "medianSpan": 499
+        }
+      },
+      "focusRect": {
+        "x": 0,
+        "y": 460,
+        "width": 1625,
+        "height": 1680
+      },
+      "lateralHandInkBounds": {
+        "x": 0,
+        "y": 537,
+        "width": 1624,
+        "height": 1563
+      },
+      "focusContainsHandInk": true,
+      "whitePaddingVerified": true,
+      "pixelPreservationVerified": true,
+      "cacheKey": "1eb6fce1ee11fd80e3e4900c1f76fa79c70a3af11324d4ce537c51f2a6e545f3",
+      "files": {
+        "png": {
+          "path": "/generated/poses/g3.png",
+          "width": 1625,
+          "height": 3106,
+          "channels": 3,
+          "hasAlpha": false,
+          "byteSize": 165579,
+          "sha256": "b50a2f4c0a8f2a8910f9b1509d7ee7174488cb44129653081a79ca36f28118f0"
+        },
+        "webp": {
+          "640": {
+            "path": "/generated/poses/g3-640.webp",
+            "width": 640,
+            "height": 1223,
+            "channels": 3,
+            "hasAlpha": false,
+            "byteSize": 53602,
+            "sha256": "2a65d63de724aab41773042433cd51c5a5d5466325ccc9c0d0c75906f2783cfb",
+            "meanAbsoluteChannelError": 0.035643,
+            "maximumChannelError": 1
+          },
+          "960": {
+            "path": "/generated/poses/g3-960.webp",
+            "width": 960,
+            "height": 1835,
+            "channels": 3,
+            "hasAlpha": false,
+            "byteSize": 93586,
+            "sha256": "ef6caff1dc0692dc04256be0fc2ee55f8cf33c70b02612aee6a263361e8878d3",
+            "meanAbsoluteChannelError": 0.027663,
+            "maximumChannelError": 1
+          },
+          "1280": {
+            "path": "/generated/poses/g3-1280.webp",
+            "width": 1280,
+            "height": 2447,
+            "channels": 3,
+            "hasAlpha": false,
+            "byteSize": 135190,
+            "sha256": "dcbee783fb765cb8cf4f0bc9417ab2c2b89bb62fc9ec144f86484b83ffa3ca88",
+            "meanAbsoluteChannelError": 0.020281,
+            "maximumChannelError": 1
+          }
+        }
+      }
+    },
+    "A3": {
+      "id": "A3",
+      "slug": "a3",
+      "button": 6,
+      "solfege": "라",
+      "status": "verified",
+      "source": {
+        "assetId": "front-06",
+        "path": "01 Source/계이름 운지(크몽)[작업용]디테일01-6라.png",
+        "sha256": "c9161787a11c8436d96a35231f52d152af05c55c3f8a7e8f6de9f1a5909edf8d",
+        "byteSize": 179994,
+        "width": 1622,
+        "height": 3106,
+        "channels": 3,
+        "hasAlpha": false,
+        "decodedPixelSha256": "baf3fee92acc43d4b98c9f4094127243dd00562464d6c52d5d39027a4545de8c"
+      },
+      "inputSize": {
+        "width": 1622,
+        "height": 3106
+      },
+      "outputSize": {
+        "width": 1625,
+        "height": 3106
+      },
+      "offsetX": 2,
+      "offsetY": 0,
+      "transform": {
+        "translateX": 2,
+        "translateY": 0,
+        "rotationDegrees": 0,
+        "scaleX": 1,
+        "scaleY": 1
+      },
+      "sourceCenterlineX": 838,
+      "registeredCenterlineX": 840,
+      "centerlineResidualPx": 0.5,
+      "anchors": {
+        "mouthpiece": {
+          "sourceCenterX": 838,
+          "registeredCenterX": 840,
+          "sampleRect": {
+            "x": 450,
+            "y": 100,
+            "width": 750,
+            "height": 400
+          },
+          "acceptedRows": 400,
+          "medianSpan": 284
+        },
+        "body": {
+          "sourceCenterX": 838,
+          "registeredCenterX": 840,
+          "sampleRect": {
+            "x": 450,
+            "y": 2350,
+            "width": 750,
+            "height": 500
+          },
+          "acceptedRows": 500,
+          "medianSpan": 482
+        },
+        "bell": {
+          "sourceCenterX": 838,
+          "registeredCenterX": 840,
+          "sampleRect": {
+            "x": 450,
+            "y": 2700,
+            "width": 750,
+            "height": 300
+          },
+          "acceptedRows": 300,
+          "medianSpan": 498
+        }
+      },
+      "focusRect": {
+        "x": 0,
+        "y": 460,
+        "width": 1625,
+        "height": 1680
+      },
+      "lateralHandInkBounds": {
+        "x": 2,
+        "y": 537,
+        "width": 1622,
+        "height": 1563
+      },
+      "focusContainsHandInk": true,
+      "whitePaddingVerified": true,
+      "pixelPreservationVerified": true,
+      "cacheKey": "974b53222f5dcdb0c261acf8d7ce7c782e745fa9dec576e782a9cbf849251f86",
+      "files": {
+        "png": {
+          "path": "/generated/poses/a3.png",
+          "width": 1625,
+          "height": 3106,
+          "channels": 3,
+          "hasAlpha": false,
+          "byteSize": 170680,
+          "sha256": "f1951af8aa2478191170ac9ec747e87cd47c0c897dcc4840ec81265450ce50b5"
+        },
+        "webp": {
+          "640": {
+            "path": "/generated/poses/a3-640.webp",
+            "width": 640,
+            "height": 1223,
+            "channels": 3,
+            "hasAlpha": false,
+            "byteSize": 54360,
+            "sha256": "d02957016fb3db90ed8c737b9f88508958f4de1bebf71f21304ec5679a78b4ab",
+            "meanAbsoluteChannelError": 0.03644,
+            "maximumChannelError": 1
+          },
+          "960": {
+            "path": "/generated/poses/a3-960.webp",
+            "width": 960,
+            "height": 1835,
+            "channels": 3,
+            "hasAlpha": false,
+            "byteSize": 94740,
+            "sha256": "19beeebb9a8e3c5d53d00d1853d8eea4edc71e2be5a2c4e5af4f64cbddded7db",
+            "meanAbsoluteChannelError": 0.02754,
+            "maximumChannelError": 1
+          },
+          "1280": {
+            "path": "/generated/poses/a3-1280.webp",
+            "width": 1280,
+            "height": 2447,
+            "channels": 3,
+            "hasAlpha": false,
+            "byteSize": 137134,
+            "sha256": "6e6092d3a3da3e3ae011b7bf81a0fb6e0b71fcab63eaf125ecfba9dd4076fa92",
+            "meanAbsoluteChannelError": 0.02061,
+            "maximumChannelError": 1
+          }
+        }
+      }
+    },
+    "B3": {
+      "id": "B3",
+      "slug": "b3",
+      "button": 7,
+      "solfege": "시",
+      "status": "verified",
+      "source": {
+        "assetId": "front-24",
+        "path": "01 Source/계이름 운지(크몽)[작업용]디테일01-24시.png",
+        "sha256": "f164407bfde9b32865d1b9be9249f41a841970279f67e89acd933c679e1ad8ef",
+        "byteSize": 180291,
+        "width": 1623,
+        "height": 3106,
+        "channels": 3,
+        "hasAlpha": false,
+        "decodedPixelSha256": "3bacf6594e963c4e1e760cb07b35dd233afd59bdeacab811b42e284fbcaf4fca"
+      },
+      "inputSize": {
+        "width": 1623,
+        "height": 3106
+      },
+      "outputSize": {
+        "width": 1625,
+        "height": 3106
+      },
+      "offsetX": 2,
+      "offsetY": 0,
+      "transform": {
+        "translateX": 2,
+        "translateY": 0,
+        "rotationDegrees": 0,
+        "scaleX": 1,
+        "scaleY": 1
+      },
+      "sourceCenterlineX": 838,
+      "registeredCenterlineX": 840,
+      "centerlineResidualPx": 0.5,
+      "anchors": {
+        "mouthpiece": {
+          "sourceCenterX": 838,
+          "registeredCenterX": 840,
+          "sampleRect": {
+            "x": 450,
+            "y": 100,
+            "width": 750,
+            "height": 400
+          },
+          "acceptedRows": 400,
+          "medianSpan": 283.5
+        },
+        "body": {
+          "sourceCenterX": 838,
+          "registeredCenterX": 840,
+          "sampleRect": {
+            "x": 450,
+            "y": 2350,
+            "width": 750,
+            "height": 500
+          },
+          "acceptedRows": 500,
+          "medianSpan": 483
+        },
+        "bell": {
+          "sourceCenterX": 838,
+          "registeredCenterX": 840,
+          "sampleRect": {
+            "x": 450,
+            "y": 2700,
+            "width": 750,
+            "height": 300
+          },
+          "acceptedRows": 300,
+          "medianSpan": 499
+        }
+      },
+      "focusRect": {
+        "x": 0,
+        "y": 460,
+        "width": 1625,
+        "height": 1680
+      },
+      "lateralHandInkBounds": {
+        "x": 2,
+        "y": 537,
+        "width": 1622,
+        "height": 1563
+      },
+      "focusContainsHandInk": true,
+      "whitePaddingVerified": true,
+      "pixelPreservationVerified": true,
+      "cacheKey": "b62873eaf846a0b17ede79b49dd4e3846225ed92ae311696f60eb18b7e8065e3",
+      "files": {
+        "png": {
+          "path": "/generated/poses/b3.png",
+          "width": 1625,
+          "height": 3106,
+          "channels": 3,
+          "hasAlpha": false,
+          "byteSize": 171061,
+          "sha256": "a866f6b787c66e15f1b44ee9747c95160a0c19b96087ad3863f79dcc4be4b159"
+        },
+        "webp": {
+          "640": {
+            "path": "/generated/poses/b3-640.webp",
+            "width": 640,
+            "height": 1223,
+            "channels": 3,
+            "hasAlpha": false,
+            "byteSize": 55192,
+            "sha256": "eedf8029b708c52a51ff9af3a869dbc6c7ca0d69255355ca44e1ae1219b9bed6",
+            "meanAbsoluteChannelError": 0.036719,
+            "maximumChannelError": 1
+          },
+          "960": {
+            "path": "/generated/poses/b3-960.webp",
+            "width": 960,
+            "height": 1835,
+            "channels": 3,
+            "hasAlpha": false,
+            "byteSize": 96564,
+            "sha256": "3e59a3dcda2a405aaf51851a83b58a226731a736fd143520ef4ceff902b0932f",
+            "meanAbsoluteChannelError": 0.027777,
+            "maximumChannelError": 1
+          },
+          "1280": {
+            "path": "/generated/poses/b3-1280.webp",
+            "width": 1280,
+            "height": 2447,
+            "channels": 3,
+            "hasAlpha": false,
+            "byteSize": 139366,
+            "sha256": "f19cc77ce75544f99488300cce36577227dd7871ffcbe0e93bde162cd1fdc623",
+            "meanAbsoluteChannelError": 0.020592,
+            "maximumChannelError": 1
+          }
+        }
+      }
+    },
+    "C4": {
+      "id": "C4",
+      "slug": "c4",
+      "button": 8,
+      "solfege": "높은 도",
+      "status": "verified",
+      "source": {
+        "assetId": "front-25",
+        "path": "01 Source/계이름 운지(크몽)[작업용]디테일01-25높은도.png",
+        "sha256": "70352111961139ef335521cc0a1906f5c33061e5a260d782593dc954b8731096",
+        "byteSize": 184467,
+        "width": 1622,
+        "height": 3106,
+        "channels": 3,
+        "hasAlpha": false,
+        "decodedPixelSha256": "3f06f06e3ca8f1da5ece6bf9da9f722a419857dde3910cb417595d130ddd0d02"
+      },
+      "inputSize": {
+        "width": 1622,
+        "height": 3106
+      },
+      "outputSize": {
+        "width": 1625,
+        "height": 3106
+      },
+      "offsetX": 2,
+      "offsetY": 0,
+      "transform": {
+        "translateX": 2,
+        "translateY": 0,
+        "rotationDegrees": 0,
+        "scaleX": 1,
+        "scaleY": 1
+      },
+      "sourceCenterlineX": 838,
+      "registeredCenterlineX": 840,
+      "centerlineResidualPx": 0.5,
+      "anchors": {
+        "mouthpiece": {
+          "sourceCenterX": 838,
+          "registeredCenterX": 840,
+          "sampleRect": {
+            "x": 450,
+            "y": 100,
+            "width": 750,
+            "height": 400
+          },
+          "acceptedRows": 400,
+          "medianSpan": 284
+        },
+        "body": {
+          "sourceCenterX": 838,
+          "registeredCenterX": 840,
+          "sampleRect": {
+            "x": 450,
+            "y": 2350,
+            "width": 750,
+            "height": 500
+          },
+          "acceptedRows": 500,
+          "medianSpan": 482
+        },
+        "bell": {
+          "sourceCenterX": 838,
+          "registeredCenterX": 840,
+          "sampleRect": {
+            "x": 450,
+            "y": 2700,
+            "width": 750,
+            "height": 300
+          },
+          "acceptedRows": 300,
+          "medianSpan": 498
+        }
+      },
+      "focusRect": {
+        "x": 0,
+        "y": 460,
+        "width": 1625,
+        "height": 1680
+      },
+      "lateralHandInkBounds": {
+        "x": 2,
+        "y": 510,
+        "width": 1622,
+        "height": 1590
+      },
+      "focusContainsHandInk": true,
+      "whitePaddingVerified": true,
+      "pixelPreservationVerified": true,
+      "cacheKey": "3d45a632eb07dd8b67fc085f11508d02281eef4510d03098e2b9593788d72284",
+      "files": {
+        "png": {
+          "path": "/generated/poses/c4.png",
+          "width": 1625,
+          "height": 3106,
+          "channels": 3,
+          "hasAlpha": false,
+          "byteSize": 175261,
+          "sha256": "f298b7d68a10913e29f5572ebc85134bac62015cf406bdf3538cc4c87b1a51a5"
+        },
+        "webp": {
+          "640": {
+            "path": "/generated/poses/c4-640.webp",
+            "width": 640,
+            "height": 1223,
+            "channels": 3,
+            "hasAlpha": false,
+            "byteSize": 55918,
+            "sha256": "5799887f40a8419b596e0bd434efc58f098cba2df403d65474b7a1da6b4e4da4",
+            "meanAbsoluteChannelError": 0.036876,
+            "maximumChannelError": 1
+          },
+          "960": {
+            "path": "/generated/poses/c4-960.webp",
+            "width": 960,
+            "height": 1835,
+            "channels": 3,
+            "hasAlpha": false,
+            "byteSize": 97430,
+            "sha256": "342c184cefb76bd1d6ffdd0ce95f916f27a582f36de56aa87ba7c9a01f7f9c74",
+            "meanAbsoluteChannelError": 0.028521,
+            "maximumChannelError": 1
+          },
+          "1280": {
+            "path": "/generated/poses/c4-1280.webp",
+            "width": 1280,
+            "height": 2447,
+            "channels": 3,
+            "hasAlpha": false,
+            "byteSize": 141148,
+            "sha256": "1e1c0dc587e993c42c41eb5c989126587837cc2a3851324d11bf096ea7cde5a1",
+            "meanAbsoluteChannelError": 0.021205,
+            "maximumChannelError": 1
+          }
+        }
+      }
+    }
+  }
+}
