@@ -68,6 +68,37 @@ afterEach(() => {
 });
 
 describe("PhotoPoseStage async pose ownership", () => {
+  it("blocks the default image context menu and drag save gestures", () => {
+    installCanvasContext();
+    vi.spyOn(poseBitmapCache, "load").mockResolvedValue(fakeBitmap("C3"));
+
+    const { container } = render(
+      <PhotoPoseStage
+        fingeringId="low-c4"
+        poseId="C3"
+        pitch={getPitchById("C4")}
+        previousPoseId={null}
+        viewMode="focus"
+        slowMode={false}
+        replayNonce={0}
+        onTransitionEnd={vi.fn()}
+      />,
+    );
+
+    const stage = container.querySelector(".pose-stage");
+    const image = container.querySelector(".pose-fallback img");
+    expect(stage).toHaveAttribute("data-protected-media", "true");
+    expect(image).toHaveAttribute("draggable", "false");
+
+    const contextMenu = new MouseEvent("contextmenu", { bubbles: true, cancelable: true });
+    stage?.dispatchEvent(contextMenu);
+    expect(contextMenu.defaultPrevented).toBe(true);
+
+    const dragStart = new Event("dragstart", { bubbles: true, cancelable: true });
+    image?.dispatchEvent(dragStart);
+    expect(dragStart.defaultPrevented).toBe(true);
+  });
+
   it("does not let an older, slower pose load overwrite the latest pose", async () => {
     const oldPose = deferred<PoseBitmap>();
     const latestPose = deferred<PoseBitmap>();

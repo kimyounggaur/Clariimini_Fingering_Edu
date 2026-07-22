@@ -345,6 +345,15 @@ button:focus-visible,
   isolation: isolate;
 }
 
+[data-protected-media="true"],
+[data-protected-media="true"] img,
+[data-protected-media="true"] canvas,
+[data-protected-media="true"] svg {
+  -webkit-touch-callout: none;
+  -webkit-user-drag: none;
+  user-select: none;
+}
+
 .pose-stage::after {
   position: absolute;
   inset: auto 16% 10px;

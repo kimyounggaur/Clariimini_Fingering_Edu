@@ -51,4 +51,30 @@ describe("expanded fingering controls", () => {
     expect(container.querySelectorAll(".vector-contact")).toHaveLength(9);
     expect(container.querySelectorAll(".vector-contact.is-pressed")).toHaveLength(4);
   });
+
+  it("blocks context menu and drag save gestures on diagram-only stages too", () => {
+    const fingering = getFingeringById("high-c5-express-v1");
+    const { container } = render(
+      <VectorFingeringStage
+        fingering={fingering}
+        pitch={getPitchForFingering(fingering)}
+        changes={[]}
+        slowMode={false}
+        replayNonce={0}
+        onTransitionEnd={vi.fn()}
+      />,
+    );
+
+    const stage = container.querySelector(".pose-stage");
+    const svg = container.querySelector(".vector-instrument");
+    expect(stage).toHaveAttribute("data-protected-media", "true");
+
+    const contextMenu = new MouseEvent("contextmenu", { bubbles: true, cancelable: true });
+    stage?.dispatchEvent(contextMenu);
+    expect(contextMenu.defaultPrevented).toBe(true);
+
+    const dragStart = new Event("dragstart", { bubbles: true, cancelable: true });
+    svg?.dispatchEvent(dragStart);
+    expect(dragStart.defaultPrevented).toBe(true);
+  });
 });

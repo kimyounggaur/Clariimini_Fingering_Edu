@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { preventMediaDownload } from "@/src/components/mediaProtection";
 import { FINGER_ORDER, type FingerChange, type FingeringVariant, type PitchDefinition } from "@/src/data/fingerings";
 import { useReducedMotion } from "@/src/motion/useReducedMotion";
 
@@ -44,7 +45,12 @@ export function VectorFingeringStage({
 
   return (
     <figure className="pose-figure vector-figure">
-      <div className={`pose-stage vector-stage ${slowMode ? "is-slow" : ""}`}>
+      <div
+        className={`pose-stage vector-stage ${slowMode ? "is-slow" : ""}`}
+        data-protected-media="true"
+        onContextMenuCapture={preventMediaDownload}
+        onDragStartCapture={preventMediaDownload}
+      >
         <div className="vector-stage__label">공식 운지표 기반 도식</div>
         <svg
           key={`${fingering.id}-${replayNonce}`}

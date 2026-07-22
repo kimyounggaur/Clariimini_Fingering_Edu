@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { preventMediaDownload } from "@/src/components/mediaProtection";
 import type { FingeringId, PitchDefinition } from "@/src/data/fingerings";
 import type { CanonicalPoseId } from "@/src/data/poseManifest";
 import {
@@ -196,13 +197,20 @@ export function PhotoPoseStage({
 
   return (
     <figure className={`pose-figure pose-figure--${viewMode}`}>
-      <div className="pose-stage" ref={stageRef}>
+      <div
+        className="pose-stage"
+        data-protected-media="true"
+        ref={stageRef}
+        onContextMenuCapture={preventMediaDownload}
+        onDragStartCapture={preventMediaDownload}
+      >
         <picture className={`pose-fallback ${canvasReady ? "pose-fallback--hidden" : ""}`}>
           <source type="image/webp" srcSet={`${poseUrlFor(poseId, 640)} 640w, ${poseUrlFor(poseId, 960)} 960w, ${poseUrlFor(poseId, 1280)} 1280w`} sizes="(max-width: 560px) 100vw, 560px" />
           <img
             src={poseUrlFor(poseId, 960)}
             width={1625}
             height={3106}
+            draggable={false}
             fetchPriority={poseId === "C3" ? "high" : "auto"}
             decoding={poseId === "C3" ? "sync" : "async"}
             aria-hidden={canvasReady}
